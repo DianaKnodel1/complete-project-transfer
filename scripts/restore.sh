@@ -107,7 +107,7 @@ backend)
   log "5/5  Dienste neu starten"
   (cd "$COMPOSE_DIR" && docker compose restart)
   for s in nginx caddy; do systemctl list-unit-files "$s.service" >/dev/null 2>&1 && systemctl restart "$s" 2>/dev/null && ok "$s"; done
-  echo; echo "Test: curl -s https://api.mb-portal.com/auth/v1/health  (nach DNS-Umstellung)" ;;
+  echo; echo "Test: curl -s https://api.mb-portal.de/auth/v1/health  (nach DNS-Umstellung)" ;;
 
 frontend)
   SRC="$X/frontend/portal"; [ -d "$SRC" ] || die "Kein Frontend im Archiv"

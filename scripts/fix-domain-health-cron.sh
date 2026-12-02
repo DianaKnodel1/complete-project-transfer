@@ -3,7 +3,7 @@
 #  fix-domain-health-cron.sh — behebt die 401-Antworten der Domain-Health-Crons
 # =============================================================================
 #  Ursache: die beiden Cron-Jobs rufen
-#     https://mb-portal.com/api/public/domain-health-cron?key=<CRON_SECRET>
+#     https://mb-portal.de/api/public/domain-health-cron?key=<CRON_SECRET>
 #  auf. Steht dort noch der Platzhalter (oder ein falscher Wert), antwortet das
 #  Portal mit 401 Unauthorized.
 #
@@ -23,7 +23,7 @@ CONF_FILE="$REPO_DIR/scripts/backend-server.env"
 : "${BACKEND_DB_CONTAINER:=supabase-db}"
 : "${BACKEND_DB_USER:=supabase_admin}"
 : "${BACKEND_DB_NAME:=postgres}"
-: "${PORTAL_COM:=mb-portal.com}"
+: "${PORTAL_COM:=mb-portal.de}"
 : "${PORTAL_DE:=mb-portal.de}"
 
 # CRON_SECRET ggf. aus Env-Dateien lesen

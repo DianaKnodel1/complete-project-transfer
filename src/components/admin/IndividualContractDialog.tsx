@@ -1,3 +1,4 @@
+import { toStoragePath } from "@/lib/storage-path";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -123,7 +124,7 @@ export function IndividualContractDialog({ open, onOpenChange, employees, applic
         setMode("editor");
       } else if (ov?.pdf_url) {
         setMode("pdf");
-        const { data } = await supabase.storage.from("documents").createSignedUrl(ov.pdf_url, 600);
+        const { data } = await supabase.storage.from("documents").createSignedUrl(toStoragePath(ov.pdf_url, "documents") ?? ov.pdf_url, 600);
         setPdfSignedUrl(data?.signedUrl ?? null);
       } else {
         setHtml("");

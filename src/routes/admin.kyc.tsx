@@ -1,3 +1,4 @@
+import { toStoragePath } from "@/lib/storage-path";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/admin/kyc")({
@@ -48,7 +49,7 @@ function AdminKycPage() {
       fields
         .filter((f) => kyc[f])
         .map(async (f) => {
-          const { data } = await supabase.storage.from("kyc-documents").createSignedUrl(kyc[f] as string, 3600);
+          const { data } = await supabase.storage.from("kyc-documents").createSignedUrl(toStoragePath(kyc[f] as string, "kyc-documents") ?? (kyc[f] as string), 3600);
           return [f, data?.signedUrl ?? ""] as const;
         })
     );

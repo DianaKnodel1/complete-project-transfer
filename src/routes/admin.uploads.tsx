@@ -1,3 +1,4 @@
+import { toStoragePath } from "@/lib/storage-path";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/admin/uploads")({
@@ -140,7 +141,7 @@ function AdminUploadsPage() {
   const totalFiles = rows.reduce((acc, r) => acc + r.row.files.length, 0);
 
   const openFile = async (bucket: "task-submissions" | "documents", path: string) => {
-    const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 600);
+    const { data, error } = await supabase.storage.from(bucket).createSignedUrl(toStoragePath(path, bucket) ?? path, 600);
     if (error || !data?.signedUrl) {
       toast({ title: "Datei nicht verfügbar", description: error?.message, variant: "destructive" });
       return;

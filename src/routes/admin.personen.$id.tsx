@@ -1,3 +1,4 @@
+import { toStoragePath } from "@/lib/storage-path";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useParams, useNavigate } from "@/lib/router-compat";
 import { useEffect, useMemo, useState } from "react";
@@ -166,10 +167,11 @@ function PersonDetailPage() {
           const raw = String(kyc[field]);
           jobs.push(
             (async () => {
-              if (/^https?:\/\//i.test(raw)) return [field, raw] as const;
+              const p = toStoragePath(raw, "kyc-documents");
+              if (!p) return [field, raw] as const;
               const { data } = await supabase.storage
                 .from("kyc-documents")
-                .createSignedUrl(raw.replace(/^kyc-documents\//, ""), 3600);
+                .createSignedUrl(p, 3600);
               return [field, data?.signedUrl ?? ""] as const;
             })(),
           );
@@ -180,10 +182,11 @@ function PersonDetailPage() {
       if (sigRaw && !sigRaw.startsWith("text:")) {
         jobs.push(
           (async () => {
-            if (/^https?:\/\//i.test(sigRaw)) return ["signature_url", sigRaw] as const;
+            const p = toStoragePath(sigRaw, "signatures");
+            if (!p) return ["signature_url", sigRaw] as const;
             const { data } = await supabase.storage
               .from("signatures")
-              .createSignedUrl(sigRaw.replace(/^signatures\//, ""), 3600);
+              .createSignedUrl(p, 3600);
             return ["signature_url", data?.signedUrl ?? ""] as const;
           })(),
         );

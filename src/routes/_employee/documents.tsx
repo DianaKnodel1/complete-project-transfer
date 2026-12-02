@@ -1,3 +1,4 @@
+import { toStoragePath } from "@/lib/storage-path";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_employee/documents")({
@@ -269,12 +270,11 @@ pre{white-space:pre-wrap;font-family:Georgia,serif;font-size:11pt;margin:0}
   const downloadDoc = async (path: string, name: string, bucket: "documents" | "task-submissions") => {
     try {
       // If a full URL was stored historically, just open it
-      if (/^https?:\/\//i.test(path)) {
+      const clean = toStoragePath(path, bucket);
+      if (!clean) {
         window.open(path, "_blank");
         return;
       }
-      // Strip accidental bucket prefix
-      const clean = path.replace(new RegExp(`^${bucket}/`), "");
       const { data, error } = await supabase.storage.from(bucket).createSignedUrl(clean, 60);
       if (error) throw error;
       window.open(data.signedUrl, "_blank");

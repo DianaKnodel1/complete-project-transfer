@@ -78,3 +78,18 @@ export async function runAutoAssignments(
 
   return { created, failed };
 }
+
+/** Vergangene Termine der letzten `days` Tage ohne Auftrag – für den Nachhol-Lauf. */
+export function missedSlots<T extends { status?: string | null; booking_date?: string | null; booking_time?: string | null }>(
+  bookings: T[],
+  now: Date,
+  days = 7,
+): T[] {
+  const from = now.getTime() - days * 86_400_000;
+  return bookings.filter((b) => {
+    if (!b.booking_date) return false;
+    if (["storniert", "cancelled", "no_show"].includes(String(b.status ?? ""))) return false;
+    const ts = new Date(`${b.booking_date}T${(b.booking_time ?? "00:00").slice(0, 5)}`).getTime();
+    return ts < now.getTime() && ts >= from;
+  });
+}

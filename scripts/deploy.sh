@@ -180,6 +180,17 @@ cd "$PROJECT_DIR"
     REPO_DIR="$PROJECT_DIR" bash "$PROJECT_DIR/scripts/setup-lead-cron.sh" || warn "Lead-Zeitplan nicht eingerichtet."
   fi
 
+  # Zuweisungs-Zeitplan: anlegen, wenn er fehlt oder noch auf eine alte Domain zeigt
+  if [ -f "$PROJECT_DIR/scripts/setup-auto-assign-cron.sh" ] && ! crontab -l 2>/dev/null | grep 'auto-assign-cron' | grep -q "${PORTAL_DOMAIN:-mb-portal.de}"; then
+    log "Zusatz: Auftrags-Zuweisungs-Zeitplan einrichten..."
+    REPO_DIR="$PROJECT_DIR" bash "$PROJECT_DIR/scripts/setup-auto-assign-cron.sh" || warn "Zuweisungs-Zeitplan nicht eingerichtet."
+  fi
+  # Alle übrigen Zeitpläne von der toten .com-Domain auf .de umstellen
+  if crontab -l 2>/dev/null | grep -q 'mb-portal\.com'; then
+    log "Zusatz: Zeitpläne von mb-portal.com auf mb-portal.de umstellen..."
+    crontab -l | sed 's/mb-portal\.com/mb-portal.de/g' | crontab -
+  fi
+
   # Automatischer Sync nach .123 am Ende jedes Deploys
   if [ -f "$PROJECT_DIR/scripts/sync-to-backend.sh" ]; then
     log "Zusatz: Synchronisiere Backend-Status nach .123..."

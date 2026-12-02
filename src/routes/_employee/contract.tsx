@@ -1,3 +1,4 @@
+import { toStoragePath } from "@/lib/storage-path";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_employee/contract")({
@@ -177,7 +178,7 @@ function ContractPage() {
       const ov = (ovRes as any)?.override ?? null;
       setOverride(ov);
       if (ov?.pdf_url) {
-        const { data: signed } = await supabase.storage.from("documents").createSignedUrl(ov.pdf_url, 3600);
+        const { data: signed } = await supabase.storage.from("documents").createSignedUrl(toStoragePath(ov.pdf_url, "documents") ?? ov.pdf_url, 3600);
         setOverridePdfUrl(signed?.signedUrl ?? null);
       }
       setOverrideLoading(false);
