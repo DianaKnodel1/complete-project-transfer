@@ -23,17 +23,29 @@
 - Nutzt die vorhandenen Standardverträge der Firma; Vorschau, dann als PDF erzeugen und mit einem Klick als Anhang an die Antwort hängen.
 - Nach dem Versand wird die Unterhaltung automatisch ins Fach „Arbeitsvertrag erhalten" gelegt (abschaltbar).
 
-## 5. KI-Antworten mit echtem Kontext
-Heute bekommt der Chat-Vorschlag nur die letzten 8 Nachrichten und allgemeine Stilwerte – daher die dünnen Antworten. Das Postfach hat gar keinen Vorschlag.
-- Chat: Vorschlag bekommt den gesamten Verlauf (bis ca. 60 Nachrichten), Profil, Auftrags-/Terminstand, Vertragsstatus, Wissensbasis und deine früheren Korrekturen.
-- Postfach: neuer Knopf „Antwort entwerfen" – nutzt den kompletten Mailverlauf mit dieser Person, Bewerbungsdaten, Fach, Firma und Signatur.
-- Optionales Stichwortfeld „Was soll rein?" (z. B. „Termin Donnerstag 14 Uhr, Vertrag kommt morgen") – die KI formuliert daraus eine vollständige Antwort, die auf jede offene Frage der letzten Mail eingeht.
-- Knöpfe „Kürzer", „Ausführlicher", „Förmlicher" zum Nachschärfen; nichts wird ohne deinen Klick gesendet.
-- Stärkeres Modell für diese Entwürfe.
+## 5. KI-Antworten: so stark, menschlich und seriös wie möglich
+Heute bekommt der Chat-Vorschlag nur die letzten 8 Nachrichten und allgemeine Stilwerte. Daher kommen die dünnen Antworten. Im Postfach gibt es noch gar keinen Vorschlag.
+Grundsatz: Es ist immer nur ein Vorschlag, nichts geht ohne deinen Klick raus. Qualität geht vor Tempo, die KI darf sich also Zeit lassen. Während sie schreibt, siehst du den Text schon entstehen.
+- **Stärkstes verfügbares Modell** mit gründlichem Nachdenken, für Chat und Postfach.
+- **Voller Kontext:** Die KI liest den gesamten Verlauf mit der Person (Chat und Mails), ihr Profil, die Bewerbung, Aufträge und Termine, den Vertragsstatus, die Firma, die Wissensbasis, die Teamnotizen und deine früheren Korrekturen.
+- **Zwei Schritte statt einem:** Zuerst sammelt die KI unsichtbar alle offenen Fragen und Zusagen aus dem Verlauf. Danach schreibt sie eine Antwort, die jeden Punkt beantwortet. Wenn ihr eine Information fehlt, erfindet sie nichts. Stattdessen setzt sie eine Markierung wie [Datum eintragen], die du ausfüllst.
+- **Menschlicher Ton:** Sie übernimmt deinen echten Schreibstil aus deinen bisherigen Nachrichten. Typische KI-Floskeln sind verboten, zum Beispiel „Gerne helfe ich…“, „Ich hoffe, diese Nachricht…“ oder übertriebene Aufzählungen. Wiederholungen werden geprüft, und die Länge passt sich der Nachricht an.
+- **Selbstprüfung:** Vor der Anzeige prüft ein zweiter Durchgang die Antwort. Ist jede Frage beantwortet? Stimmen Namen und Daten? Klingt nichts nach KI? Wenn nötig, wird nachgebessert.
+- **Stichwortfeld „Was soll rein?“:** Du schreibst nur Stichpunkte, zum Beispiel „Termin Do 14 Uhr, Vertrag morgen“, und bekommst eine fertig formulierte Antwort.
+- **Feinschliff mit einem Klick:** „Kürzer“, „Ausführlicher“, „Förmlicher“, „Lockerer“ oder „Freundlicher nachhaken“.
+- **Postfach:** Knopf „Antwort entwerfen“ mit Betreffzeile und deiner Signatur. Die Anrede (Sie oder Du) richtet sich nach dem bisherigen Verlauf.
+- **Lernen:** Wenn du einen Vorschlag änderst, merkt sich die KI das weiterhin als Korrektur. Bei späteren Vorschlägen nutzt sie gezielt deine Korrekturen aus ähnlichen Fällen.
+
+### Weitere Ideen (optional, später)
+- Fertige Antwortbausteine für häufige Fälle, zum Beispiel Gehalt, Startdatum, Auftrag erklären oder Absage. Die KI füllt sie dann passend aus.
+- Kurze Zusammenfassung über langen Verläufen („Worum geht es, was ist offen?“).
+- Warnhinweis, wenn eine Mail seit X Tagen unbeantwortet ist, verbunden mit dem Fach „Keine Antwort“.
+- Vorschlag für das passende Fach anhand des Mailinhalts.
 
 ## Wati.io (Antwort, kein Umbau)
 - Wati ist ein offizieller Anbieter für die WhatsApp Business API (Meta-Partner): gemeinsames Team-Postfach, Vorlagen, Massennachrichten, Chatbots.
 - Nutzung: Konto bei Wati anlegen, Meta-Business-Konto verifizieren (Firmendokumente), eine eigene Nummer verbinden, die nicht in der normalen WhatsApp-App läuft, Anzeigename prüfen lassen, Vorlagen genehmigen lassen.
+- Firmendokumente: nicht zwingend. Ohne Meta-Verifizierung startest du aber mit niedrigeren Limits; mit Verifizierung und genehmigtem Anzeigenamen sind es 2.000 statt 1.000 neue Gespräche. Pflicht sind ein Meta-Business-Konto, ein Anzeigename und eine Nummer.
 - Sperren: Über die offizielle API gibt es keine Sperren wegen „inoffizieller Nutzung" – aber Meta sperrt bzw. drosselt trotzdem, wenn Empfänger blockieren/melden, besonders bei Kaltakquise ohne Einwilligung. Weniger Risiko gilt nur bei Nachrichten an Leute, die zugestimmt haben.
 - Kosten: monatliche Wati-Gebühr plus Meta-Gebühren pro Gespräch.
 - Alternative: WhatsApp lässt sich auch direkt in dieses Portal einbinden (ohne Wati), mit Postfach-Anbindung – gerne als eigener späterer Schritt.
@@ -43,4 +55,4 @@ Heute bekommt der Chat-Vorschlag nur die letzten 8 Nachrichten und allgemeine St
 - Composer: auto-resize Textarea (min 5 rows, max 50vh), opake Suggestion-Leiste.
 - Neue Tabellen (additive Manual-Migration): `mail_folders (id, tenant_id, name, color, sort, created_at)` und `mail_thread_folders (peer_email, kind, folder_id, updated_at)`, RLS nur Admin, Caller per caller_can_see_mail.
 - Vertrag: Wiederverwendung der Vorlagen aus contract-templates + bestehende PDF-Erzeugung; Upload in `mail-attachments`, Referenz in lead_messages.attachments (signed URLs).
-- KI: `getAiSuggestion` serverseitig Verlauf selbst laden statt Client-slice(-8); neue Server-Funktion für Postfach-Entwurf; Interview-Fakten/Teamnotiz-Blöcke anhängen; Gateway-Modell auf stärkeres Modell für Entwürfe, Streaming.
+- KI: `getAiSuggestion` serverseitig Verlauf selbst laden statt Client-slice(-8); neue Server-Funktion für Postfach-Entwurf; Interview-Fakten/Teamnotiz-Blöcke anhängen; stärkstes Gateway-Modell mit hohem Reasoning, Streaming, zweistufig (Analyse → Entwurf → Prüfung), Floskel-Blockliste im Prompt.
