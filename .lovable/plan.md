@@ -1,56 +1,57 @@
-# Plan: Zwei Bewerbungs-Wege (E-Mail und Calendly) plus Fragen-Strecke
+# Plan: Drei Bewerbungs-Wege pro Landingpage, sichere Erinnerungen, Quoten-Übersicht
 
 ## Was bisher umgesetzt ist (Schritte 1–4 und 8)
-- To-Do-Liste mit Zähler: fehlende Firmendaten und blockierte Verträge, inkl. „Vertrag neu erzeugen“ und sichtbarem Grund pro Mitarbeiter.
-- Persönliche Begrüßung im Chat vom hinterlegten Teamleiter (pro Firma bearbeitbar).
-- Aufgeräumte Onboarding-Seite mit Datenschutz-Box, Weiterleitung nach dem Login.
+- To-Do-Liste mit Zähler (fehlende Firmendaten, blockierte Verträge mit Grund, „Vertrag neu erzeugen“).
+- Persönliche Begrüßung im Chat vom hinterlegten Teamleiter.
+- Aufgeräumte Onboarding-Seite mit Datenschutz-Box.
 - Auffällige Chat-Bubble, Zähler im Browser-Tab, Benachrichtigungs-Abfrage.
 - Bearbeitbare Onboarding-FAQ.
 
-Noch NICHT umgesetzt: automatisches Nachfassen (Schritt 5), Mitarbeiterstimmen (6), Video (7), die 7 Tage bis zum Start überbrücken (9).
-Bereits vorhanden aus früherer Arbeit: Erinnerungs-Mails „kein Termin gebucht“ (24 Std./3 Tage), „nicht erschienen“, „Registrierung offen“ (24 Std./3 Tage), „nach Absage neu buchen“. Diese laufen schon automatisch, wenn der jeweilige Zeitplan auf dem Server aktiv ist – das prüfen wir als Erstes.
+Noch nicht umgesetzt: automatisches Nachfassen (5), Mitarbeiterstimmen (6), Video (7), 7 Tage bis zum Start überbrücken (9). Die alten Erinnerungs-Mails wurden damals entfernt – sie kommen neu und kontrolliert zurück (siehe unten).
 
-## Die zwei Wege – pro Landingpage wählbar
-Im Landing-Generator gibt es schon die Einstellung „Terminbuchung: Calendly / intern / aus“. Darauf bauen wir auf, damit es zwei klare Modi gibt:
+## 1. Drei Wege – pro Landingpage einstellbar
+Ein Auswahlfeld im Landing-Generator, jederzeit umschaltbar. Das ist nicht schwierig: alle Wege nutzen dasselbe Bewerbungsformular, nur der Teil danach unterscheidet sich.
 
 ```text
-Modus E-Mail                         Modus Calendly
-Bewerbung                            Bewerbung
-  ↓                                    ↓
-„Vielen Dank für Ihre Bewerbung“     Fragen-Strecke (1 Frage pro Bildschirm)
-(kein Terminlink)                      ↓
-  ↓                                  Termin direkt im Portal buchen (Calendly eingebettet)
-Du schreibst per Postfach              ↓
-(KI-Entwurf + Bausteine)             Bestätigungsseite mit Teamleiter, Ablauf, FAQ
-  ↓                                    ↓
-Call → Registrierung → Onboarding    Erinnerung vor dem Termin → Call → Registrierung
+E-Mail                  Calendly                    Fragen-Strecke
+Bewerbung               Bewerbung                   Bewerbung
+  ↓                       ↓                           ↓
+„Vielen Dank“           Termin im Portal buchen     1 Frage pro Bildschirm
+(kein Termin)             ↓                           ↓
+  ↓                     Interview                   „Passt zu uns“ + Mail „Herzlichen Glückwunsch“
+Du schreibst im         ↓                             ↓
+Postfach                Registrierung               Registrierung direkt ins Portal
 ```
 
-- Modus E-Mail: Danke-Seite und Danke-Mail ohne Termin, Bewerber landet im Postfach-Fach „Neu – anschreiben“, damit keiner vergessen wird.
-- Modus Calendly: Termin wird direkt nach der Bewerbung gebucht; wer nicht bucht, bekommt die vorhandenen Erinnerungen.
+## 2. Fragen-Strecke (dritter Weg)
+- 4–6 kurze Fragen mit großen Antwort-Knöpfen und Fortschrittsbalken. Mit „Welche Fragen“ war diese Strecke gemeint, nicht die FAQ. Ich lege Startfragen an (Stunden pro Woche, ab wann verfügbar, Smartphone/PC, Deutschkenntnisse, wie von uns erfahren), du kannst sie pro Firma bearbeiten.
+- Antworten stehen im Bewerberprofil und fließen in KI-Antworten ein.
+- Am Ende „Passt zu uns“-Seite mit Foto des Teamleiters und Mail „Herzlichen Glückwunsch“ mit Registrierungslink.
+- Pro Landingpage einstellbar, was danach angeboten wird:
+  - nur „Jetzt registrieren“ (kein Call),
+  - „Jetzt registrieren“ + Hinweis „Für Fragen schreiben Sie uns im Portal-Chat“,
+  - optional zusätzlich „Kennenlerncall buchen“ (Calendly), wenn der Caller Zeit hat.
+- Abbrecher („Hier weitermachen“-Mail) besprechen wir zusammen mit Schritt 5.
 
-## Fragen-Strecke („eine Frage pro Bildschirm“)
-- 4–6 kurze Fragen, große Antwort-Knöpfe, Fortschrittsbalken („Frage 2 von 5“).
-- Beispiele: Wie viele Stunden pro Woche? Ab wann verfügbar? Smartphone/PC vorhanden? Deutschkenntnisse? Wie haben Sie von uns erfahren?
-- Fragen pro Firma im Admin bearbeitbar; Antworten erscheinen beim Bewerber im Profil und fließen in KI-Antworten ein.
-- Am Ende: „Passt zu uns“-Seite mit Foto des Teamleiters und zwei Wegen:
-  a) Termin buchen (Kennenlerncall), oder
-  b) Sofort starten: direkt im Portal registrieren (siehe offene Frage).
+## 3. Erinnerungen neu – mit Übersicht und Spam-Schutz
+- Neue Seite „Automatische Mails“: Liste geplanter, gesendeter, übersprungener Mails mit Grund; jede Art einzeln an/aus; Testversand und „Jetzt pausieren“ für alles.
+- Spam-Schutz: höchstens 1 Erinnerung pro Person pro Tag, höchstens 2 insgesamt pro Art, nie an Abgemeldete/unzustellbare Adressen, nie wenn die Person schon geantwortet oder den Schritt erledigt hat, Versand nur 8–20 Uhr, Tageslimit pro Absender (zählt mit den Lead-Mails zusammen), automatischer Stopp bei erhöhter Bounce-/Beschwerderate.
+- Welche Erinnerungen konkret, legen wir in Schritt 5 fest.
 
-## Ideen, um die Quote zu erhöhen
-- Sofort-Bestätigung per Mail mit Kalendereintrag, Foto und Name des Teamleiters.
-- Erinnerung 24 Std. und 1 Std. vor dem Call (Mail), mit Ein-Klick-Umbuchen statt Absage.
-- Nach dem Call: Registrierungs-Link mit vorausgefüllten Daten, damit nichts doppelt eingetippt wird.
-- Abbrecher der Fragen-Strecke (Mail schon eingegeben) bekommen nach einigen Stunden einen Link „Hier weitermachen“.
-- Quoten-Übersicht pro Landingpage: Bewerbung → Fragen fertig → Termin → erschienen → registriert → Onboarding fertig. So sehen wir genau, wo Leute verloren gehen.
+## 4. Zu deinen Fragen
+- Sofort-Bestätigung mit Kalendereintrag: nur sinnvoll beim Calendly-Weg (Interview-Termin). Beim E-Mail-Weg überflüssig – gestrichen.
+- Erinnerung vor dem Call: gemeint war nur das gebuchte Interview beim Calendly-Weg. Deine manuell vereinbarten Calls bleiben im Postfach.
+- Registrierungslink nach dem Call: wird ein Baustein im Postfach. Ein Klick fügt den persönlichen Link (Name/Mail vorausgefüllt) ein, du prüfst und sendest.
 
-## Offene Fragen zum Besprechen
-1. Soll „Sofort starten“ (ohne Call) erlaubt sein, oder bleibt der Kennenlerncall vor der Registrierung Pflicht?
-2. Welche Fragen sollen standardmäßig rein?
-3. Schritt 5/6/7/9 danach einzeln besprechen.
+## 5. Quoten-Übersicht pro Landingpage
+Bewerbung → (Fragen fertig / Termin gebucht / angeschrieben) → registriert → Onboarding fertig → freigegeben. Je Weg werden nur die passenden Stufen gezeigt, so sind die Landingpages trotzdem vergleichbar.
+
+## Danach einzeln besprechen
+Schritt 5, 6, 7, 9.
 
 ## Technische Details
-- `landing_pages.booking_mode` erweitern um Modus „email“ (ohne Termin), bestehende Werte bleiben; Danke-Mail in `application-received-resend.server.ts` je Modus.
-- Neue Tabelle für Fragen pro Tenant/Landing und Antworten pro Bewerbung (additive Migration, RLS admin-only, Insert nur über öffentlichen Endpunkt mit Magic-Token).
-- Fragen-Strecke als Schritt in `bewerbung.index.tsx`, Calendly eingebettet mit vorausgefülltem Namen/Mail; Buchung kommt über vorhandenen `calendly-webhook`.
-- Funnel-Zahlen aus vorhandenen Bewerbungs-/Termin-/Profil-Daten in `admin.statistiken`.
+- `landing_pages.booking_mode` um „email“ und „quiz“ erweitern (bestehende Werte bleiben), plus Einstellung für die Optionen am Ende der Fragen-Strecke.
+- Additive Migrationen: Fragen pro Tenant/Landing, Antworten pro Bewerbung; Tabelle für geplante/gesendete automatische Mails mit Status und Grund. RLS admin-only, öffentliches Schreiben nur mit Magic-Token.
+- Fragen-Strecke in `bewerbung.index.tsx`; Danke-/Glückwunsch-Mails über `mail-template.ts` und Resend, einzeln pro Empfänger.
+- Erinnerungs-Lauf über vorhandenen Portal-Cron, Dedupe per eindeutigem Schlüssel (Bewerbung + Art + Nummer).
+- Quoten aus vorhandenen Bewerbungs-, Termin- und Profildaten in `admin.statistiken`.
