@@ -1,26 +1,11 @@
 -- Drei Bewerbungs-Wege (E-Mail, Calendly, Fragen-Strecke), Fragen/Antworten und sichere automatische Mails.
 
+ALTER TYPE public.landing_booking_mode ADD VALUE IF NOT EXISTS 'off';
+ALTER TYPE public.landing_booking_mode ADD VALUE IF NOT EXISTS 'email';
+ALTER TYPE public.landing_booking_mode ADD VALUE IF NOT EXISTS 'quiz';
+
 ALTER TABLE public.landing_pages
   ADD COLUMN IF NOT EXISTS quiz_end_mode text NOT NULL DEFAULT 'register_only';
-
-DO $$
-DECLARE
-  c record;
-BEGIN
-  FOR c IN
-    SELECT conname
-    FROM pg_constraint
-    WHERE conrelid = 'public.landing_pages'::regclass
-      AND contype = 'c'
-      AND pg_get_constraintdef(oid) ILIKE '%booking_mode%'
-  LOOP
-    EXECUTE format('ALTER TABLE public.landing_pages DROP CONSTRAINT IF EXISTS %I', c.conname);
-  END LOOP;
-END $$;
-
-ALTER TABLE public.landing_pages
-  ADD CONSTRAINT landing_pages_booking_mode_check
-  CHECK (booking_mode IN ('calendly', 'internal', 'off', 'email', 'quiz'));
 
 CREATE TABLE IF NOT EXISTS public.quiz_questions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
