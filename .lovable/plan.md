@@ -1,5 +1,12 @@
 # Chat-Bearbeitung, Postfach-Fächer, Arbeitsvertrag aus dem Postfach, bessere KI-Antworten
 
+## 0. Fehler „keine Mail“ in der Mitarbeiterliste (zuerst)
+Ein Beispiel ist Ziqi Ang. Er hat eine Mail aus dem Postfach bekommen, die Liste zeigt bei ihm aber trotzdem „keine Mail“. Der Grund: Die Liste sucht Mails nur über die E-Mail-Adresse aus der Bewerbung und über eine Verknüpfung, die bei Mitarbeiter-Profilen nicht passt. Die Adresse, die in der Liste selbst steht, wird dabei gar nicht berücksichtigt.
+- Künftig werden die Mails über alle bekannten Adressen einer Person gefunden, also über Profil, Bewerbung und Konto. Groß- und Kleinschreibung spielt dabei keine Rolle.
+- Gleiche Korrektur für die Bewerbungsliste und das Personenprofil.
+- Test: Eine Person ohne Bewerbungsadresse, aber mit einer gesendeten Mail an ihre Profiladresse, zeigt „Gesendet“ an.
+- Technisch: `getMailStatuses` (src/lib/lead-mailing.functions.ts) lädt Profiladresse und Konto-Kennung (profiles.user_id) und vergleicht mit applications.user_id statt mit profiles.id. Zusätzlich gibt die Liste die angezeigte Adresse mit.
+
 ## 1. Nachricht bearbeiten im Chat (übersichtlicher)
 - Beim Klick auf den Stift öffnet sich statt der winzigen Box in der Sprechblase ein großes, deckendes Fenster (kein Durchscheinen), ca. 700 px breit.
 - Großes Textfeld (mind. 12 Zeilen, wächst mit), Absätze bleiben exakt sichtbar.
