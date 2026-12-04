@@ -70,35 +70,55 @@ Box „Warum wir das brauchen“: kurz, sachlich, ohne Angst zu machen.
 - Ein Link führt zur vollständigen Datenschutzerklärung der jeweiligen Firma, mit verantwortlicher Firma und Kontakt.
 Diese Texte werden nur als Vorschlag eingebaut. Die Rechtstexte jeder Firma sollte deren Datenschutzverantwortlicher bzw. Anwalt bestätigen. Ich prüfe vorher, dass „EU-Server“ und „verschlüsselt“ für euren Server tatsächlich stimmen.
 
-## Schritt 4 – Automatisch nachfassen
-So läuft es ab, am Beispiel einer Person, die sich registriert und dann nichts mehr tut:
+## Schritt 4 – Chat-Bubble, die auffällt
+Du hast recht: Eine Erinnerung im Chat sieht nur, wer sich einloggt. Deshalb steht im Portal die Sichtbarkeit an erster Stelle:
 ```text
-Tag 0   Registrierung → Begrüßung von Luisa Welken im Chat
-+24 h   Chat: "Kurze Erinnerung: Ihr Vertrag liegt bereit …"
-        + Mail, falls die Firma einen eigenen Absender hat
-+3 Tage zweite, persönliche Erinnerung (anderer Text)
-+7 Tage letzte Erinnerung; danach Hinweis bei dir in der Liste
-        "Onboarding offen seit 7 Tagen" → du entscheidest manuell
+                              ┌────────────────────────────┐
+                              │ (Foto) Luisa Welken        │
+                              │ "Hallo Madeleine, Ihr      │
+                              │  Vertrag liegt bereit …"   │
+                              │ [ Antworten ] [ Später ]   │
+                              └────────────┬───────────────┘
+                                        ( 1 )  ← Chat-Knopf mit Zähler
 ```
-- Die Erinnerungen stoppen sofort, sobald der offene Schritt erledigt ist oder die Person gesperrt oder abgelehnt wurde.
-- Nie mehr als eine Erinnerung pro Tag, und keine Erinnerung wird doppelt verschickt.
-- Hat die Firma keinen Absender, gibt es nur die Chat-Erinnerung (und eine Handy-Benachrichtigung, wenn erlaubt). Es wird nie über den Absender einer fremden Firma gemailt.
-- Dein manuelles Nachfassen bleibt. Die Automatik deckt die vielen Standardfälle ab, damit niemand vergessen wird.
-- Ein Schalter pro Firma schaltet das Nachfassen an oder aus, und die Texte sind bearbeitbar.
+- Sobald eine ungelesene Nachricht da ist, öffnet sich auf jeder Seite unten rechts eine Bubble mit Foto, Name und dem Anfang der Nachricht.
+- Der Chat-Knopf zeigt einen roten Zähler, und im Browser-Tab steht „(1) Neue Nachricht“.
+- Beim ersten Login kommt die Frage „Benachrichtigungen erlauben?“. Wer zustimmt, bekommt neue Nachrichten danach auch aufs Handy bzw. in den Browser, selbst wenn das Portal geschlossen ist.
 
-Zum Direktlink: Er ist nicht zwingend nötig. In den Erinnerungen steht dann ein normaler Link zur Login-Seite, so wie heute. Ein Direktlink würde den Login überspringen, bringt aber Risiken mit (z. B. eine weitergeleitete Mail) und mehr Aufwand. Deshalb lassen wir ihn weg. Stattdessen sieht man auf der Login-Seite gut sichtbar „Passwort vergessen?“, und nach dem Login geht es direkt zum offenen Schritt.
+## Schritt 5 – Nachfassen außerhalb des Portals, nur wo es sinnvoll ist
+Wer sich nicht mehr einloggt, ist nur außerhalb des Portals erreichbar:
+- Handy- bzw. Browser-Benachrichtigung für alle, die sie erlaubt haben. Das geht auch ohne Mail-Absender.
+- Eine kurze Mail nach 24 Stunden und nach 3 Tagen, aber nur bei Firmen mit eigenem Absender. Es wird nie über eine fremde Firma gemailt.
+- Danach Hinweis „Onboarding offen seit 7 Tagen“ bei dir in der Liste, damit du manuell anrufst oder schreibst.
+- Die Erinnerungen stoppen sofort, sobald der Schritt erledigt ist. Höchstens eine pro Tag, und jede Firma lässt sich an- oder abschalten.
+- Kein Direktlink: Die Mail verlinkt die normale Login-Seite, und nach dem Login geht es direkt zum offenen Schritt.
+
+## Ideen: Von 1000 Bewerbern zu 100 aktiven Mitarbeitern
+Vertrauen:
+- Echte Stimmen von Mitarbeitern (Vorname, Foto oder Initialen, Tätigkeit, Zitat) auf der Onboarding-Seite und in der Begrüßung. Nur echte, mit Einverständnis. Erfundene Bewertungen sind unseriös und rechtlich riskant (UWG).
+- Ein kurzes Video oder eine Sprachnachricht von Luisa Welken: „So läuft die Zusammenarbeit ab“ (30 Sekunden).
+- Seite „So arbeiten wir“: Ablauf, Bezahlung, wann das erste Geld kommt, häufige Fragen.
+- Die Firmenangaben sind überall sichtbar und stimmen überein: Handelsregister, Adresse, Telefonnummer.
+
+Weniger Hürden:
+- Den Registrierungslink schon im Call schicken und den ersten Schritt gemeinsam am Telefon machen, solange die Person noch dran ist.
+- Den Vertrag vorher als kurze Zusammenfassung in fünf Punkten zeigen: Stunden, Verdienst, Kündbarkeit, keine Kosten.
+- Klar sagen „Für Sie entstehen keine Kosten“. Das ist die häufigste Sorge bei Ausweis-Abfragen.
+
+Nach der Freigabe aktiv halten:
+- Den ersten Auftrag sofort nach der Freigabe zuweisen, mit einer Nachricht vom Teamleiter.
+- Ein Fortschrittsziel wie „Erster Auftrag erledigt“ und ein kurzes Lob im Chat.
 
 ## Verworfen bzw. nicht nötig
 - Eine eigene Übersicht, denn das zeigen die Tabs Bewerbungen und Mitarbeiter schon.
-- Einen Kennenlerncall nach der Registrierung, denn er findet schon vorher statt.
-
-## Weitere Ideen
-- Zum Kennenlerncall gleich den Registrierungslink mitgeben und im Call gemeinsam den ersten Schritt machen.
-- Erinnerungen über WhatsApp, später über respond.io.
+- Ein Kennenlerncall nach der Registrierung, denn er findet schon vorher statt.
+- Ein Direktlink ohne Login.
 
 ## Technische Details
 - Begrüßung: Den Trigger `send_welcome_chat_message` über eine additive Manual-Migration ersetzen. Der Text kommt aus `tenants.welcome_chat_message` mit Platzhaltern ({vorname}, {firma}, {teamleiter}, {link}); Absender ist profiles.team_leader_id, angezeigter Name tenants.team_leader_name, mit Fallback-Text und `is_system = true`. Die Systemnachricht-Erkennung in `list_chat_conversations` und `src/lib/chat-open-status.ts` gemeinsam anpassen (heute per LIKE '%Willkommen im Team!%').
 - Weiterleitung: Das `_employee`-Layout leitet auf `onboarding.tsx` weiter, solange der Status nicht „angenommen“ ist. `onboarding.tsx` wird auf Schritt-Bildschirme mit der Datenschutz-Box umgebaut.
 - Erinnerungen: Tabelle `onboarding_reminders` (unique(user_id, stage)) und `/api/public/onboarding-reminder-cron` mit CRON_SECRET, eingetragen über `scripts/deploy.sh`. Chat als Systemnachricht, Mail über `src/lib/mail-template.ts` nur bei vorhandenem Firmen-Absender. Neues Feld `tenants.onboarding_reminders_enabled`.
+- Bubble: globale Komponente im `_employee`-Layout mit Realtime auf chat_messages (receiver_id) und Unread-Zähler. Web-Push über Service Worker und VAPID, Subscriptions in neuer Tabelle `push_subscriptions`.
+- Testimonials: Tabelle `tenant_testimonials` (pro Firma, sichtbar ja/nein) und Pflege im Firmenbereich.
 - Tests: Zeitpunkte (24 h, 3 Tage, 7 Tage), Stopp bei erledigt oder gesperrt, nie doppelt, Mail nur mit Absender, Platzhalter.
 - Alles ist additiv, es werden keine Daten gelöscht.
