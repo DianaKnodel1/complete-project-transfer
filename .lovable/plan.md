@@ -43,6 +43,8 @@ Grundsatz: Es ist immer nur ein Vorschlag, nichts geht ohne deinen Klick raus. Q
 - Kurze Zusammenfassung über langen Verläufen („Worum geht es, was ist offen?“).
 - Warnhinweis, wenn eine Mail seit X Tagen unbeantwortet ist, verbunden mit dem Fach „Keine Antwort“.
 - Vorschlag für das passende Fach anhand des Mailinhalts.
+- Bereich für Instagram-/TikTok-Inhalte: Video-Ideen, Texte, Kurzvideos, Veröffentlichungsplan mit Links zu den Webseiten.
+- SuperChat nur, falls WhatsApp/Instagram schnell ohne Portal-Anbindung starten soll; sonst WhatsApp direkt im Portal.
 
 ## Wati.io (Antwort, kein Umbau)
 - Wati ist ein offizieller Anbieter für die WhatsApp Business API (Meta-Partner): gemeinsames Team-Postfach, Vorlagen, Massennachrichten, Chatbots.
