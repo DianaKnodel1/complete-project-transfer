@@ -114,7 +114,8 @@ type Branding = {
   recruiter_name: string;
   recruiter_avatar_url: string;
   recruiter_avatar_data_url: string;
-  booking_mode: "calendly" | "internal" | "off";
+  booking_mode: "calendly" | "internal" | "off" | "email" | "quiz";
+  quiz_end_mode: "register_only" | "register_with_chat" | "register_and_calendly";
   event_description: string;
   booking_window_days: number;
 };
@@ -164,6 +165,7 @@ const EMPTY: Branding = {
   recruiter_avatar_url: "",
   recruiter_avatar_data_url: "",
   booking_mode: "calendly",
+  quiz_end_mode: "register_only",
   event_description: "",
   booking_window_days: 30,
 };
@@ -736,7 +738,12 @@ document.addEventListener('submit', function(e){
     if (branding.flow_type !== "broker" && !branding.api_endpoint) return "API-Endpoint ist für Klassisch/Fast-Track Pflicht.";
     if (!branding.landing_domain.trim()) return "Landing-Domain fehlt.";
     if (branding.flow_type === "fast" && !branding.portal_url.trim()) return "Fast-Track braucht Portal-URL.";
-    if (branding.flow_type === "fast" && !branding.calendly_url.trim()) return "Bitte den Calendly-Link dieser Firma hinterlegen — Bewerbung und Termin laufen auf derselben Seite.";
+    const needsCalendly =
+      branding.booking_mode === "calendly" ||
+      (branding.booking_mode === "quiz" && branding.quiz_end_mode === "register_and_calendly");
+    if (branding.flow_type === "fast" && needsCalendly && !branding.calendly_url.trim()) {
+      return "Bitte den Calendly-Link dieser Firma hinterlegen — oder auf E-Mail / Fragen-Strecke umstellen.";
+    }
     if (branding.flow_type === "broker" && !branding.calendly_url.trim() && !branding.linked_fasttrack_landing_id.trim()) return "Vermittlung braucht einen Calendly-Link (oder eine Fast-Track-Firma mit Calendly-Link).";
     if (!branding.tenant_id.trim()) return "Tenant-ID fehlt.";
     return null;
@@ -811,7 +818,8 @@ document.addEventListener('submit', function(e){
         recruiter_avatar_data_url: branding.recruiter_avatar_data_url || null,
         logo_data_url: logoDataUrl,
         favicon_data_url: faviconDataUrl,
-        booking_mode: "calendly",
+        booking_mode: branding.booking_mode ?? "calendly",
+        quiz_end_mode: branding.quiz_end_mode ?? "register_only",
         event_description: branding.event_description || null,
         booking_window_days: Number(branding.booking_window_days ?? 30),
       } as any });
@@ -885,7 +893,8 @@ document.addEventListener('submit', function(e){
         recruiter_name: row.recruiter_name ?? row.branding?.recruiter_name ?? "Martin Schneider",
         recruiter_avatar_url: row.recruiter_avatar_url ?? row.branding?.recruiter_avatar_url ?? "",
         recruiter_avatar_data_url: "",
-        booking_mode: "calendly",
+        booking_mode: (row.booking_mode ?? "calendly") as Branding["booking_mode"],
+        quiz_end_mode: (row.quiz_end_mode ?? "register_only") as Branding["quiz_end_mode"],
         event_description: row.event_description ?? "",
         booking_window_days: row.booking_window_days ?? 30,
       } as Branding;
@@ -1431,6 +1440,52 @@ document.addEventListener('submit', function(e){
                 >
                   Standard-Texte einsetzen (überschreibt Hero-Texte)
                 </button>
+              </div>
+
+              {/* Bewerbungs-Weg pro Landingpage */}
+              <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-3">
+                <div>
+                  <Label className="text-xs font-semibold">Bewerbungs-Weg nach dem Formular</Label>
+                  <p className="text-[11px] text-muted-foreground mt-1">
+                    Jederzeit umschaltbar: alle Wege nutzen dasselbe Bewerbungsformular, nur der Schritt danach ändert sich.
+                  </p>
+                </div>
+                <div className="grid sm:grid-cols-3 gap-2">
+                  {([
+                    { id: "email", title: "E-Mail (kein Termin)", desc: "„Vielen Dank“ ohne Terminlink. Du schreibst manuell im Postfach." },
+                    { id: "calendly", title: "Calendly → Interview", desc: "Calendly-Buchung, Weiterleitung auf /bewerbung zum KI-Interview." },
+                    { id: "quiz", title: "Fragen-Strecke", desc: "1 Frage pro Bildschirm → „Passt zu uns“ + Registrierungslink." },
+                  ] as const).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setBranding((b) => ({ ...b, booking_mode: opt.id }))}
+                      className={cn(
+                        "text-left rounded-md border-2 p-3 transition-all text-xs",
+                        branding.booking_mode === opt.id
+                          ? "border-primary bg-primary/5"
+                          : "border-border hover:border-primary/40",
+                      )}
+                    >
+                      <div className="font-semibold">{opt.title}</div>
+                      <div className="text-[11px] text-muted-foreground mt-1">{opt.desc}</div>
+                    </button>
+                  ))}
+                </div>
+                {branding.booking_mode === "quiz" && (
+                  <div className="pt-2 border-t border-border/60 space-y-1.5">
+                    <Label className="text-xs font-medium">Was wird nach der Fragen-Strecke angeboten?</Label>
+                    <select
+                      value={branding.quiz_end_mode}
+                      onChange={(e) => setBranding((b) => ({ ...b, quiz_end_mode: e.target.value as Branding["quiz_end_mode"] }))}
+                      className="w-full h-9 rounded-md border border-input bg-background px-2.5 text-xs"
+                    >
+                      <option value="register_only">Nur „Jetzt registrieren“ (direkt ins Portal, kein Call)</option>
+                      <option value="register_with_chat">„Jetzt registrieren“ + Hinweis „Für Fragen schreiben Sie uns im Portal-Chat“</option>
+                      <option value="register_and_calendly">„Jetzt registrieren“ + optional „Kennenlerncall buchen“ (Calendly)</option>
+                    </select>
+                  </div>
+                )}
               </div>
 
               {/* KI-Bewerbungsgespräch — nur Fast-Track + Klassisch. Bei Vermittlung erbt der Lead die Einstellung der verknüpften Fast-Track-Landing. */}

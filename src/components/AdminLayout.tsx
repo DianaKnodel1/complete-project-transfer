@@ -47,6 +47,7 @@ const navGroups: NavGroup[] = [
       { title: "SMS", url: "/admin/sms", icon: Phone },
       { title: "Lead-Mailing", url: "/admin/lead-mailing", icon: Upload },
       { title: "Postfach", url: "/admin/postfach", icon: MessageCircle },
+      { title: "Automatische Mails", url: "/admin/automatische-mails", icon: ShieldCheck },
       { title: "Anruf-Liste", url: "/admin/anrufe", icon: PhoneCall },
       { title: "WebID-Simulation", url: "/admin/webid-sim", icon: ShieldCheck },
     ],

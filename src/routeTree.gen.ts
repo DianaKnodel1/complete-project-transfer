@@ -38,6 +38,7 @@ import { Route as AdminActivityRouteImport } from './routes/admin.activity'
 import { Route as AdminAiSettingsRouteImport } from './routes/admin.ai-settings'
 import { Route as AdminAnrufeRouteImport } from './routes/admin.anrufe'
 import { Route as AdminAppointmentsRouteImport } from './routes/admin.appointments'
+import { Route as AdminAutomatischeMailsRouteImport } from './routes/admin.automatische-mails'
 import { Route as AdminBewerbungenRouteImport } from './routes/admin.bewerbungen'
 import { Route as AdminBotsRouteImport } from './routes/admin.bots'
 import { Route as AdminCalendlyRouteImport } from './routes/admin.calendly'
@@ -69,6 +70,7 @@ import { Route as AdminWebidSimRouteImport } from './routes/admin.webid-sim'
 import { Route as AuthConfirmedRouteImport } from './routes/auth.confirmed'
 import { Route as BewerbungIndexRouteImport } from './routes/bewerbung.index'
 import { Route as BewerbungVerbindenRouteImport } from './routes/bewerbung.verbinden'
+import { Route as FragenTokenRouteImport } from './routes/fragen.$token'
 import { Route as InterviewAppIdRouteImport } from './routes/interview.$appId'
 import { Route as TerminTokenRouteImport } from './routes/termin.$token'
 import { Route as EmployeeTasksAssignmentIdRouteImport } from './routes/_employee/tasks.$assignmentId'
@@ -80,6 +82,7 @@ import { Route as ApiPublicApplicationByTokenRouteImport } from './routes/api/pu
 import { Route as ApiPublicApplicationLookupRouteImport } from './routes/api/public/application-lookup'
 import { Route as ApiPublicApplicationsRouteImport } from './routes/api/public/applications'
 import { Route as ApiPublicAutoAssignCronRouteImport } from './routes/api/public/auto-assign-cron'
+import { Route as ApiPublicAutoRemindersCronRouteImport } from './routes/api/public/auto-reminders-cron'
 import { Route as ApiPublicBookingRouteImport } from './routes/api/public/booking'
 import { Route as ApiPublicBotRecorderScriptRouteImport } from './routes/api/public/bot-recorder-script'
 import { Route as ApiPublicBotRecordingsRouteImport } from './routes/api/public/bot-recordings'
@@ -93,6 +96,7 @@ import { Route as ApiPublicInvitePrefillRouteImport } from './routes/api/public/
 import { Route as ApiPublicLandingServerBootstrapRouteImport } from './routes/api/public/landing-server-bootstrap'
 import { Route as ApiPublicLandingServerHeartbeatRouteImport } from './routes/api/public/landing-server-heartbeat'
 import { Route as ApiPublicLeadMailingCronRouteImport } from './routes/api/public/lead-mailing-cron'
+import { Route as ApiPublicQuizRouteImport } from './routes/api/public/quiz'
 import { Route as ApiPublicResendWebhookRouteImport } from './routes/api/public/resend-webhook'
 import { Route as ApiPublicSmsPollCronRouteImport } from './routes/api/public/sms-poll-cron'
 import { Route as ApiPublicTtsTestRouteImport } from './routes/api/public/tts-test'
@@ -244,6 +248,11 @@ const AdminAnrufeRoute = AdminAnrufeRouteImport.update({
 const AdminAppointmentsRoute = AdminAppointmentsRouteImport.update({
   id: '/appointments',
   path: '/appointments',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAutomatischeMailsRoute = AdminAutomatischeMailsRouteImport.update({
+  id: '/automatische-mails',
+  path: '/automatische-mails',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminBewerbungenRoute = AdminBewerbungenRouteImport.update({
@@ -401,6 +410,11 @@ const BewerbungVerbindenRoute = BewerbungVerbindenRouteImport.update({
   path: '/bewerbung/verbinden',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FragenTokenRoute = FragenTokenRouteImport.update({
+  id: '/fragen/$token',
+  path: '/fragen/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InterviewAppIdRoute = InterviewAppIdRouteImport.update({
   id: '/interview/$appId',
   path: '/interview/$appId',
@@ -460,6 +474,12 @@ const ApiPublicAutoAssignCronRoute = ApiPublicAutoAssignCronRouteImport.update({
   path: '/api/public/auto-assign-cron',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAutoRemindersCronRoute =
+  ApiPublicAutoRemindersCronRouteImport.update({
+    id: '/api/public/auto-reminders-cron',
+    path: '/api/public/auto-reminders-cron',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicBookingRoute = ApiPublicBookingRouteImport.update({
   id: '/api/public/booking',
   path: '/api/public/booking',
@@ -532,6 +552,11 @@ const ApiPublicLeadMailingCronRoute =
     path: '/api/public/lead-mailing-cron',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicQuizRoute = ApiPublicQuizRouteImport.update({
+  id: '/api/public/quiz',
+  path: '/api/public/quiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicResendWebhookRoute = ApiPublicResendWebhookRouteImport.update({
   id: '/api/public/resend-webhook',
   path: '/api/public/resend-webhook',
@@ -604,6 +629,7 @@ export interface FileRoutesByFullPath {
   '/admin/ai-settings': typeof AdminAiSettingsRoute
   '/admin/anrufe': typeof AdminAnrufeRoute
   '/admin/appointments': typeof AdminAppointmentsRoute
+  '/admin/automatische-mails': typeof AdminAutomatischeMailsRoute
   '/admin/bewerbungen': typeof AdminBewerbungenRoute
   '/admin/bots': typeof AdminBotsRoute
   '/admin/calendly': typeof AdminCalendlyRoute
@@ -634,6 +660,7 @@ export interface FileRoutesByFullPath {
   '/admin/webid-sim': typeof AdminWebidSimRoute
   '/auth/confirmed': typeof AuthConfirmedRoute
   '/bewerbung/verbinden': typeof BewerbungVerbindenRoute
+  '/fragen/$token': typeof FragenTokenRoute
   '/interview/$appId': typeof InterviewAppIdRoute
   '/termin/$token': typeof TerminTokenRoute
   '/admin/': typeof AdminIndexRoute
@@ -646,6 +673,7 @@ export interface FileRoutesByFullPath {
   '/api/public/application-lookup': typeof ApiPublicApplicationLookupRoute
   '/api/public/applications': typeof ApiPublicApplicationsRoute
   '/api/public/auto-assign-cron': typeof ApiPublicAutoAssignCronRoute
+  '/api/public/auto-reminders-cron': typeof ApiPublicAutoRemindersCronRoute
   '/api/public/booking': typeof ApiPublicBookingRoute
   '/api/public/bot-recorder-script': typeof ApiPublicBotRecorderScriptRoute
   '/api/public/bot-recordings': typeof ApiPublicBotRecordingsRoute
@@ -659,6 +687,7 @@ export interface FileRoutesByFullPath {
   '/api/public/landing-server-bootstrap': typeof ApiPublicLandingServerBootstrapRoute
   '/api/public/landing-server-heartbeat': typeof ApiPublicLandingServerHeartbeatRoute
   '/api/public/lead-mailing-cron': typeof ApiPublicLeadMailingCronRoute
+  '/api/public/quiz': typeof ApiPublicQuizRoute
   '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
   '/api/public/sms-poll-cron': typeof ApiPublicSmsPollCronRoute
   '/api/public/tts-test': typeof ApiPublicTtsTestRoute
@@ -696,6 +725,7 @@ export interface FileRoutesByTo {
   '/admin/ai-settings': typeof AdminAiSettingsRoute
   '/admin/anrufe': typeof AdminAnrufeRoute
   '/admin/appointments': typeof AdminAppointmentsRoute
+  '/admin/automatische-mails': typeof AdminAutomatischeMailsRoute
   '/admin/bewerbungen': typeof AdminBewerbungenRoute
   '/admin/bots': typeof AdminBotsRoute
   '/admin/calendly': typeof AdminCalendlyRoute
@@ -726,6 +756,7 @@ export interface FileRoutesByTo {
   '/admin/webid-sim': typeof AdminWebidSimRoute
   '/auth/confirmed': typeof AuthConfirmedRoute
   '/bewerbung/verbinden': typeof BewerbungVerbindenRoute
+  '/fragen/$token': typeof FragenTokenRoute
   '/interview/$appId': typeof InterviewAppIdRoute
   '/termin/$token': typeof TerminTokenRoute
   '/admin': typeof AdminIndexRoute
@@ -738,6 +769,7 @@ export interface FileRoutesByTo {
   '/api/public/application-lookup': typeof ApiPublicApplicationLookupRoute
   '/api/public/applications': typeof ApiPublicApplicationsRoute
   '/api/public/auto-assign-cron': typeof ApiPublicAutoAssignCronRoute
+  '/api/public/auto-reminders-cron': typeof ApiPublicAutoRemindersCronRoute
   '/api/public/booking': typeof ApiPublicBookingRoute
   '/api/public/bot-recorder-script': typeof ApiPublicBotRecorderScriptRoute
   '/api/public/bot-recordings': typeof ApiPublicBotRecordingsRoute
@@ -751,6 +783,7 @@ export interface FileRoutesByTo {
   '/api/public/landing-server-bootstrap': typeof ApiPublicLandingServerBootstrapRoute
   '/api/public/landing-server-heartbeat': typeof ApiPublicLandingServerHeartbeatRoute
   '/api/public/lead-mailing-cron': typeof ApiPublicLeadMailingCronRoute
+  '/api/public/quiz': typeof ApiPublicQuizRoute
   '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
   '/api/public/sms-poll-cron': typeof ApiPublicSmsPollCronRoute
   '/api/public/tts-test': typeof ApiPublicTtsTestRoute
@@ -791,6 +824,7 @@ export interface FileRoutesById {
   '/admin/ai-settings': typeof AdminAiSettingsRoute
   '/admin/anrufe': typeof AdminAnrufeRoute
   '/admin/appointments': typeof AdminAppointmentsRoute
+  '/admin/automatische-mails': typeof AdminAutomatischeMailsRoute
   '/admin/bewerbungen': typeof AdminBewerbungenRoute
   '/admin/bots': typeof AdminBotsRoute
   '/admin/calendly': typeof AdminCalendlyRoute
@@ -821,6 +855,7 @@ export interface FileRoutesById {
   '/admin/webid-sim': typeof AdminWebidSimRoute
   '/auth/confirmed': typeof AuthConfirmedRoute
   '/bewerbung/verbinden': typeof BewerbungVerbindenRoute
+  '/fragen/$token': typeof FragenTokenRoute
   '/interview/$appId': typeof InterviewAppIdRoute
   '/termin/$token': typeof TerminTokenRoute
   '/admin/': typeof AdminIndexRoute
@@ -833,6 +868,7 @@ export interface FileRoutesById {
   '/api/public/application-lookup': typeof ApiPublicApplicationLookupRoute
   '/api/public/applications': typeof ApiPublicApplicationsRoute
   '/api/public/auto-assign-cron': typeof ApiPublicAutoAssignCronRoute
+  '/api/public/auto-reminders-cron': typeof ApiPublicAutoRemindersCronRoute
   '/api/public/booking': typeof ApiPublicBookingRoute
   '/api/public/bot-recorder-script': typeof ApiPublicBotRecorderScriptRoute
   '/api/public/bot-recordings': typeof ApiPublicBotRecordingsRoute
@@ -846,6 +882,7 @@ export interface FileRoutesById {
   '/api/public/landing-server-bootstrap': typeof ApiPublicLandingServerBootstrapRoute
   '/api/public/landing-server-heartbeat': typeof ApiPublicLandingServerHeartbeatRoute
   '/api/public/lead-mailing-cron': typeof ApiPublicLeadMailingCronRoute
+  '/api/public/quiz': typeof ApiPublicQuizRoute
   '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
   '/api/public/sms-poll-cron': typeof ApiPublicSmsPollCronRoute
   '/api/public/tts-test': typeof ApiPublicTtsTestRoute
@@ -886,6 +923,7 @@ export interface FileRouteTypes {
     | '/admin/ai-settings'
     | '/admin/anrufe'
     | '/admin/appointments'
+    | '/admin/automatische-mails'
     | '/admin/bewerbungen'
     | '/admin/bots'
     | '/admin/calendly'
@@ -916,6 +954,7 @@ export interface FileRouteTypes {
     | '/admin/webid-sim'
     | '/auth/confirmed'
     | '/bewerbung/verbinden'
+    | '/fragen/$token'
     | '/interview/$appId'
     | '/termin/$token'
     | '/admin/'
@@ -928,6 +967,7 @@ export interface FileRouteTypes {
     | '/api/public/application-lookup'
     | '/api/public/applications'
     | '/api/public/auto-assign-cron'
+    | '/api/public/auto-reminders-cron'
     | '/api/public/booking'
     | '/api/public/bot-recorder-script'
     | '/api/public/bot-recordings'
@@ -941,6 +981,7 @@ export interface FileRouteTypes {
     | '/api/public/landing-server-bootstrap'
     | '/api/public/landing-server-heartbeat'
     | '/api/public/lead-mailing-cron'
+    | '/api/public/quiz'
     | '/api/public/resend-webhook'
     | '/api/public/sms-poll-cron'
     | '/api/public/tts-test'
@@ -978,6 +1019,7 @@ export interface FileRouteTypes {
     | '/admin/ai-settings'
     | '/admin/anrufe'
     | '/admin/appointments'
+    | '/admin/automatische-mails'
     | '/admin/bewerbungen'
     | '/admin/bots'
     | '/admin/calendly'
@@ -1008,6 +1050,7 @@ export interface FileRouteTypes {
     | '/admin/webid-sim'
     | '/auth/confirmed'
     | '/bewerbung/verbinden'
+    | '/fragen/$token'
     | '/interview/$appId'
     | '/termin/$token'
     | '/admin'
@@ -1020,6 +1063,7 @@ export interface FileRouteTypes {
     | '/api/public/application-lookup'
     | '/api/public/applications'
     | '/api/public/auto-assign-cron'
+    | '/api/public/auto-reminders-cron'
     | '/api/public/booking'
     | '/api/public/bot-recorder-script'
     | '/api/public/bot-recordings'
@@ -1033,6 +1077,7 @@ export interface FileRouteTypes {
     | '/api/public/landing-server-bootstrap'
     | '/api/public/landing-server-heartbeat'
     | '/api/public/lead-mailing-cron'
+    | '/api/public/quiz'
     | '/api/public/resend-webhook'
     | '/api/public/sms-poll-cron'
     | '/api/public/tts-test'
@@ -1072,6 +1117,7 @@ export interface FileRouteTypes {
     | '/admin/ai-settings'
     | '/admin/anrufe'
     | '/admin/appointments'
+    | '/admin/automatische-mails'
     | '/admin/bewerbungen'
     | '/admin/bots'
     | '/admin/calendly'
@@ -1102,6 +1148,7 @@ export interface FileRouteTypes {
     | '/admin/webid-sim'
     | '/auth/confirmed'
     | '/bewerbung/verbinden'
+    | '/fragen/$token'
     | '/interview/$appId'
     | '/termin/$token'
     | '/admin/'
@@ -1114,6 +1161,7 @@ export interface FileRouteTypes {
     | '/api/public/application-lookup'
     | '/api/public/applications'
     | '/api/public/auto-assign-cron'
+    | '/api/public/auto-reminders-cron'
     | '/api/public/booking'
     | '/api/public/bot-recorder-script'
     | '/api/public/bot-recordings'
@@ -1127,6 +1175,7 @@ export interface FileRouteTypes {
     | '/api/public/landing-server-bootstrap'
     | '/api/public/landing-server-heartbeat'
     | '/api/public/lead-mailing-cron'
+    | '/api/public/quiz'
     | '/api/public/resend-webhook'
     | '/api/public/sms-poll-cron'
     | '/api/public/tts-test'
@@ -1152,6 +1201,7 @@ export interface RootRouteChildren {
   UnsubscribeRoute: typeof UnsubscribeRoute
   AuthConfirmedRoute: typeof AuthConfirmedRoute
   BewerbungVerbindenRoute: typeof BewerbungVerbindenRoute
+  FragenTokenRoute: typeof FragenTokenRoute
   InterviewAppIdRoute: typeof InterviewAppIdRoute
   TerminTokenRoute: typeof TerminTokenRoute
   BewerbungIndexRoute: typeof BewerbungIndexRoute
@@ -1160,6 +1210,7 @@ export interface RootRouteChildren {
   ApiPublicApplicationLookupRoute: typeof ApiPublicApplicationLookupRoute
   ApiPublicApplicationsRoute: typeof ApiPublicApplicationsRoute
   ApiPublicAutoAssignCronRoute: typeof ApiPublicAutoAssignCronRoute
+  ApiPublicAutoRemindersCronRoute: typeof ApiPublicAutoRemindersCronRoute
   ApiPublicBookingRoute: typeof ApiPublicBookingRoute
   ApiPublicBotRecorderScriptRoute: typeof ApiPublicBotRecorderScriptRoute
   ApiPublicBotRecordingsRoute: typeof ApiPublicBotRecordingsRoute
@@ -1173,6 +1224,7 @@ export interface RootRouteChildren {
   ApiPublicLandingServerBootstrapRoute: typeof ApiPublicLandingServerBootstrapRoute
   ApiPublicLandingServerHeartbeatRoute: typeof ApiPublicLandingServerHeartbeatRoute
   ApiPublicLeadMailingCronRoute: typeof ApiPublicLeadMailingCronRoute
+  ApiPublicQuizRoute: typeof ApiPublicQuizRoute
   ApiPublicResendWebhookRoute: typeof ApiPublicResendWebhookRoute
   ApiPublicSmsPollCronRoute: typeof ApiPublicSmsPollCronRoute
   ApiPublicTtsTestRoute: typeof ApiPublicTtsTestRoute
@@ -1384,6 +1436,13 @@ declare module '@tanstack/react-router' {
       path: '/appointments'
       fullPath: '/admin/appointments'
       preLoaderRoute: typeof AdminAppointmentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/automatische-mails': {
+      id: '/admin/automatische-mails'
+      path: '/automatische-mails'
+      fullPath: '/admin/automatische-mails'
+      preLoaderRoute: typeof AdminAutomatischeMailsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/bewerbungen': {
@@ -1603,6 +1662,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BewerbungVerbindenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fragen/$token': {
+      id: '/fragen/$token'
+      path: '/fragen/$token'
+      fullPath: '/fragen/$token'
+      preLoaderRoute: typeof FragenTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/interview/$appId': {
       id: '/interview/$appId'
       path: '/interview/$appId'
@@ -1678,6 +1744,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/auto-assign-cron'
       fullPath: '/api/public/auto-assign-cron'
       preLoaderRoute: typeof ApiPublicAutoAssignCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/auto-reminders-cron': {
+      id: '/api/public/auto-reminders-cron'
+      path: '/api/public/auto-reminders-cron'
+      fullPath: '/api/public/auto-reminders-cron'
+      preLoaderRoute: typeof ApiPublicAutoRemindersCronRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/booking': {
@@ -1769,6 +1842,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/lead-mailing-cron'
       fullPath: '/api/public/lead-mailing-cron'
       preLoaderRoute: typeof ApiPublicLeadMailingCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/quiz': {
+      id: '/api/public/quiz'
+      path: '/api/public/quiz'
+      fullPath: '/api/public/quiz'
+      preLoaderRoute: typeof ApiPublicQuizRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/resend-webhook': {
@@ -1897,6 +1977,7 @@ interface AdminRouteChildren {
   AdminAiSettingsRoute: typeof AdminAiSettingsRoute
   AdminAnrufeRoute: typeof AdminAnrufeRoute
   AdminAppointmentsRoute: typeof AdminAppointmentsRoute
+  AdminAutomatischeMailsRoute: typeof AdminAutomatischeMailsRoute
   AdminBewerbungenRoute: typeof AdminBewerbungenRoute
   AdminBotsRoute: typeof AdminBotsRoute
   AdminCalendlyRoute: typeof AdminCalendlyRoute
@@ -1936,6 +2017,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAiSettingsRoute: AdminAiSettingsRoute,
   AdminAnrufeRoute: AdminAnrufeRoute,
   AdminAppointmentsRoute: AdminAppointmentsRoute,
+  AdminAutomatischeMailsRoute: AdminAutomatischeMailsRoute,
   AdminBewerbungenRoute: AdminBewerbungenRoute,
   AdminBotsRoute: AdminBotsRoute,
   AdminCalendlyRoute: AdminCalendlyRoute,
@@ -1986,6 +2068,7 @@ const rootRouteChildren: RootRouteChildren = {
   UnsubscribeRoute: UnsubscribeRoute,
   AuthConfirmedRoute: AuthConfirmedRoute,
   BewerbungVerbindenRoute: BewerbungVerbindenRoute,
+  FragenTokenRoute: FragenTokenRoute,
   InterviewAppIdRoute: InterviewAppIdRoute,
   TerminTokenRoute: TerminTokenRoute,
   BewerbungIndexRoute: BewerbungIndexRoute,
@@ -1994,6 +2077,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicApplicationLookupRoute: ApiPublicApplicationLookupRoute,
   ApiPublicApplicationsRoute: ApiPublicApplicationsRoute,
   ApiPublicAutoAssignCronRoute: ApiPublicAutoAssignCronRoute,
+  ApiPublicAutoRemindersCronRoute: ApiPublicAutoRemindersCronRoute,
   ApiPublicBookingRoute: ApiPublicBookingRoute,
   ApiPublicBotRecorderScriptRoute: ApiPublicBotRecorderScriptRoute,
   ApiPublicBotRecordingsRoute: ApiPublicBotRecordingsRoute,
@@ -2007,6 +2091,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicLandingServerBootstrapRoute: ApiPublicLandingServerBootstrapRoute,
   ApiPublicLandingServerHeartbeatRoute: ApiPublicLandingServerHeartbeatRoute,
   ApiPublicLeadMailingCronRoute: ApiPublicLeadMailingCronRoute,
+  ApiPublicQuizRoute: ApiPublicQuizRoute,
   ApiPublicResendWebhookRoute: ApiPublicResendWebhookRoute,
   ApiPublicSmsPollCronRoute: ApiPublicSmsPollCronRoute,
   ApiPublicTtsTestRoute: ApiPublicTtsTestRoute,

@@ -115,7 +115,8 @@ const SaveInput = z.object({
   recruiter_avatar_url: z.string().max(500).nullable().optional(),
   recruiter_avatar_data_url: z.string().max(8_000_000).nullable().optional(),
   // Termin-Buchungssystem pro Landing Page
-  booking_mode: z.enum(["calendly", "internal"]).default("calendly"),
+  booking_mode: z.enum(["calendly", "internal", "off", "email", "quiz"]).default("calendly"),
+  quiz_end_mode: z.enum(["register_only", "register_with_chat", "register_and_calendly"]).default("register_only"),
   event_description: z.string().max(4000).nullable().optional(),
   booking_window_days: z.number().int().min(1).max(180).default(30),
 });
@@ -218,7 +219,7 @@ export const listLandingPages = createServerFn({ method: "GET" })
     await requireAdmin(context);
     const { data, error } = await context.supabase
       .from("landing_pages")
-      .select("id, slug, domain, tenant_id, theme_id, flow_type, source_slug, is_published, logo_url, created_at, updated_at, branding, sections, linked_fasttrack_landing_id, partner_company_id, calendly_url, booking_mode")
+      .select("id, slug, domain, tenant_id, theme_id, flow_type, source_slug, is_published, logo_url, created_at, updated_at, branding, sections, linked_fasttrack_landing_id, partner_company_id, calendly_url, booking_mode, quiz_end_mode")
       .order("updated_at", { ascending: false });
     if (error) throw new Error(error.message);
     return { rows: data ?? [] };
@@ -283,6 +284,7 @@ export const saveLandingPage = createServerFn({ method: "POST" })
       interview_system_prompt: data.interview_system_prompt ?? null,
       linked_fasttrack_landing_id: data.linked_fasttrack_landing_id ?? null,
       booking_mode: data.booking_mode ?? "calendly",
+      quiz_end_mode: data.quiz_end_mode ?? "register_only",
       event_description: data.event_description ?? null,
       booking_window_days: data.booking_window_days ?? 30,
     };

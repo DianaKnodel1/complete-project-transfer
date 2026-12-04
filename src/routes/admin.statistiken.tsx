@@ -13,6 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Loader2, RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LandingFunnelCard } from "@/components/admin/LandingFunnelCard";
 
 export const Route = createFileRoute("/admin/statistiken")({
   component: StatistikenPage,
@@ -219,6 +220,8 @@ function StatistikenPage() {
           <p><strong className="text-foreground">Onboarded:</strong> Onboarding-Status = abgeschlossen — ab hier ist die Person Mitarbeiter:in.</p>
         </CardContent>
       </Card>
+
+      <LandingFunnelCard />
     </div>
   );
 }
