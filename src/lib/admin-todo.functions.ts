@@ -1,0 +1,279 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { evaluateContractReadiness, type ContractReadinessResult } from "./onboarding-checks";
+
+export interface AdminTodoItem {
+  id: string;
+  scope: "tenant" | "employee";
+  severity: "block" | "warn";
+  title: string;
+  detail: string;
+  href: string;
+  tenantId?: string | null;
+  tenantName?: string | null;
+  userId?: string | null;
+  employeeName?: string | null;
+  canRegenerateContract?: boolean;
+}
+
+export interface EmployeeContractStatusSummary {
+  userId: string;
+  readiness: ContractReadinessResult;
+}
+
+async function assertAdmin(supabase: any, userId: string) {
+  const { data: isAdmin } = await supabase.rpc("has_role", {
+    _user_id: userId,
+    _role: "admin",
+  });
+  if (!isAdmin) throw new Error("Kein Admin-Zugriff.");
+}
+
+export const getAdminTodos = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<{ items: AdminTodoItem[]; totalBlocking: number; totalWarnings: number }> => {
+    await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+
+    const [tenantsRes, templatesRes, landingRes, profilesRes, contractsRes] = await Promise.all([
+      db
+        .from("tenants")
+        .select(
+          "id, name, company_address, company_city, company_ceo_name, company_signature_url, company_register_court, company_register_number, company_phone, team_leader_name, team_leader_avatar_url, allowed_employment_types",
+        )
+        .order("name"),
+      db.from("contract_templates").select("id, tenant_id, employment_type, updated_at"),
+      db.from("landing_pages").select("id, tenant_id, company_name, impressum_data, updated_at").limit(200),
+      db
+        .from("profiles")
+        .select("user_id, full_name, tenant_id, employment_type, contract_signed_at, contract_opened_at, status")
+        .neq("status", "deaktiviert")
+        .limit(500),
+      db
+        .from("employee_contracts")
+        .select("id, user_id, tenant_id, generated_content, company_signature_url, signed_at, contract_opened_at, updated_at")
+        .limit(500),
+    ]);
+
+    const tenants: any[] = tenantsRes.data ?? [];
+    const templates: any[] = templatesRes.data ?? [];
+    const landings: any[] = landingRes.data ?? [];
+    const profiles: any[] = profilesRes.data ?? [];
+    const contracts: any[] = contractsRes.data ?? [];
+
+    const tenantById = new Map<string, any>(tenants.map((t) => [t.id, t]));
+    const contractByUser = new Map<string, any>(contracts.map((c) => [c.user_id, c]));
+    const items: AdminTodoItem[] = [];
+
+    // 1) Firmen-Prüfungen
+    for (const t of tenants) {
+      const allowed: string[] = Array.isArray(t.allowed_employment_types) && t.allowed_employment_types.length > 0
+        ? t.allowed_employment_types
+        : ["minijob"];
+
+      if (!t.company_signature_url?.trim()) {
+        items.push({
+          id: `tenant-sig-${t.id}`,
+          scope: "tenant",
+          severity: "block",
+          title: `${t.name}: Arbeitgeber-Unterschrift fehlt`,
+          detail: "Ohne Firmen-Unterschrift werden Verträge für neue Mitarbeiter zurückgehalten.",
+          href: "/admin/tenants",
+          tenantId: t.id,
+          tenantName: t.name,
+        });
+      }
+
+      if (!t.company_register_number?.trim() && !t.company_register_court?.trim()) {
+        items.push({
+          id: `tenant-hrb-${t.id}`,
+          scope: "tenant",
+          severity: "block",
+          title: `${t.name}: Handelsregister fehlt`,
+          detail: "Handelsregister-Nummer und Registergericht bitte unter Firmen hinterlegen.",
+          href: "/admin/tenants",
+          tenantId: t.id,
+          tenantName: t.name,
+        });
+      }
+
+      const missingBasic = [!t.company_address?.trim() && "Adresse", !t.company_ceo_name?.trim() && "Geschäftsführer"].filter(Boolean);
+      if (missingBasic.length > 0) {
+        items.push({
+          id: `tenant-basic-${t.id}`,
+          scope: "tenant",
+          severity: "block",
+          title: `${t.name}: Firmendaten unvollständig`,
+          detail: `Fehlt: ${missingBasic.join(", ")}.`,
+          href: "/admin/tenants",
+          tenantId: t.id,
+          tenantName: t.name,
+        });
+      }
+
+      if (!t.team_leader_name?.trim() || t.team_leader_name.trim() === "Teamleiter" || !t.team_leader_avatar_url?.trim()) {
+        items.push({
+          id: `tenant-leader-${t.id}`,
+          scope: "tenant",
+          severity: "warn",
+          title: `${t.name}: Ansprechpartner unvollständig`,
+          detail: !t.team_leader_avatar_url?.trim()
+            ? "Foto für den Teamleiter fehlt – ein echtes Foto schafft Vertrauen im Onboarding."
+            : "Name steht noch auf „Teamleiter“.",
+          href: "/admin/tenants",
+          tenantId: t.id,
+          tenantName: t.name,
+        });
+      }
+
+      const myTemplates = templates.filter((tpl) => tpl.tenant_id === t.id);
+      const missingTypes = allowed.filter((a) => !myTemplates.some((tpl) => tpl.employment_type === a));
+      if (missingTypes.length > 0) {
+        items.push({
+          id: `tenant-tpl-${t.id}`,
+          scope: "tenant",
+          severity: "block",
+          title: `${t.name}: Vertragsvorlage fehlt`,
+          detail: `Keine Vorlage für: ${missingTypes.join(", ")}.`,
+          href: "/admin/contracts",
+          tenantId: t.id,
+          tenantName: t.name,
+        });
+      }
+
+      // Abgleich mit Landing-Impressum (falls vorhanden)
+      const landing = landings.find((l) => l.tenant_id === t.id && l.impressum_data);
+      if (landing?.impressum_data && typeof landing.impressum_data === "object") {
+        const imp = landing.impressum_data as Record<string, string | undefined>;
+        const mismatches: string[] = [];
+        if (imp["hrb"] && t.company_register_number && imp["hrb"].trim() !== t.company_register_number.trim()) {
+          mismatches.push("Handelsregister");
+        }
+        if (imp["ceo"] && t.company_ceo_name && imp["ceo"].trim() !== t.company_ceo_name.trim()) {
+          mismatches.push("Geschäftsführer");
+        }
+        if (imp["phone"] && t.company_phone && imp["phone"].trim() !== t.company_phone.trim()) {
+          mismatches.push("Telefon");
+        }
+        if (mismatches.length > 0) {
+          items.push({
+            id: `tenant-imp-${t.id}`,
+            scope: "tenant",
+            severity: "warn",
+            title: `${t.name}: Abweichung zum Impressum`,
+            detail: `Stimmt nicht mit der Landing-Seite überein: ${mismatches.join(", ")}.`,
+            href: "/admin/tenants",
+            tenantId: t.id,
+            tenantName: t.name,
+          });
+        }
+      }
+    }
+
+    // 2) Mitarbeiter-Vertragsprüfungen (nur unsignierte)
+    for (const p of profiles) {
+      if (p.contract_signed_at) continue;
+      const t = p.tenant_id ? tenantById.get(p.tenant_id) : null;
+      const c = contractByUser.get(p.user_id);
+      const matchingTpl = templates.find(
+        (tpl) => tpl.tenant_id === p.tenant_id && tpl.employment_type === (p.employment_type || "minijob"),
+      );
+
+      const readiness = evaluateContractReadiness({
+        signedAt: p.contract_signed_at ?? c?.signed_at ?? null,
+        openedAt: p.contract_opened_at ?? c?.contract_opened_at ?? null,
+        companySignatureUrl: c?.company_signature_url ?? t?.company_signature_url ?? null,
+        companyRegisterNumber: t?.company_register_number ?? null,
+        companyRegisterCourt: t?.company_register_court ?? null,
+        companyAddress: t?.company_address ?? null,
+        companyCeoName: t?.company_ceo_name ?? null,
+        generatedContent: c?.generated_content ?? null,
+        contractUpdatedAt: c?.updated_at ?? null,
+        templateUpdatedAt: matchingTpl?.updated_at ?? null,
+      });
+
+      if (readiness.state === "blocked") {
+        items.push({
+          id: `emp-contract-${p.user_id}`,
+          scope: "employee",
+          severity: "block",
+          title: `${p.full_name || "Mitarbeiter"}: Vertrag blockiert`,
+          detail: readiness.blockReasons.join(" · "),
+          href: `/admin/personen/${p.user_id}`,
+          tenantId: p.tenant_id,
+          tenantName: t?.name ?? null,
+          userId: p.user_id,
+          employeeName: p.full_name || "Mitarbeiter",
+          canRegenerateContract: Boolean(c),
+        });
+      }
+    }
+
+    const totalBlocking = items.filter((i) => i.severity === "block").length;
+    const totalWarnings = items.filter((i) => i.severity === "warn").length;
+    return { items, totalBlocking, totalWarnings };
+  });
+
+/**
+ * Ersetzt einen noch unsignierten Mitarbeiter-Vertrag mit der aktuellen Firmen-Vorlage
+ * und sendet dem Mitarbeiter im Chat „Ihr Vertrag ist bereit“, sobald nichts mehr fehlt.
+ */
+export const regenerateUnsignedContract = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { userId: string }) => {
+    if (!input?.userId) throw new Error("userId erforderlich");
+    return input;
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+
+    const { data: profile } = await db
+      .from("profiles")
+      .select("user_id, full_name, tenant_id, team_leader_id, contract_signed_at")
+      .eq("user_id", data.userId)
+      .maybeSingle();
+
+    if (!profile) throw new Error("Mitarbeiter nicht gefunden.");
+    if (profile.contract_signed_at) {
+      throw new Error("Bereits unterschriebene Verträge werden nicht überschrieben.");
+    }
+
+    // Unsignierten Cache-Eintrag entfernen, damit der Mitarbeiter beim nächsten Öffnen
+    // automatisch die aktuelle Vorlage + Firmendaten erhält.
+    await db
+      .from("employee_contracts")
+      .delete()
+      .eq("user_id", data.userId)
+      .is("signed_at", null);
+
+    // Prüfen, ob die Firma jetzt vollständig ist → Mitarbeiter im Chat informieren
+    if (profile.tenant_id && profile.team_leader_id) {
+      const { data: t } = await db
+        .from("tenants")
+        .select("company_signature_url, company_register_number, company_register_court, company_address, company_ceo_name")
+        .eq("id", profile.tenant_id)
+        .maybeSingle();
+
+      const readiness = evaluateContractReadiness({
+        companySignatureUrl: t?.company_signature_url ?? null,
+        companyRegisterNumber: t?.company_register_number ?? null,
+        companyRegisterCourt: t?.company_register_court ?? null,
+        companyAddress: t?.company_address ?? null,
+        companyCeoName: t?.company_ceo_name ?? null,
+      });
+
+      if (readiness.state !== "blocked") {
+        await db.from("chat_messages").insert({
+          sender_id: profile.team_leader_id,
+          receiver_id: profile.user_id,
+          message: "📋 Ihr Arbeitsvertrag ist jetzt bereit. Sie können ihn direkt im Portal prüfen und unterschreiben.",
+          is_system: true,
+        });
+      }
+    }
+
+    return { ok: true };
+  });

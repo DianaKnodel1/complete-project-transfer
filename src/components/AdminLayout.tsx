@@ -8,7 +8,7 @@ import { useAdminBadges } from "@/hooks/use-admin-badges";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 
-type BadgeKey = "unreadChat" | "pendingKyc" | "newApplications";
+type BadgeKey = "unreadChat" | "pendingKyc" | "newApplications" | "openTodos";
 type NavItem = {
   title: string;
   url: string;
@@ -25,9 +25,11 @@ const navGroups: NavGroup[] = [
   {
     label: "Personen",
     items: [
+      { title: "To-Do", url: "/admin/todo", icon: CheckSquare, badgeKey: "openTodos" },
       { title: "Bewerbungen", url: "/admin/bewerbungen", icon: Users, badgeKey: "newApplications" },
       { title: "Mitarbeiter", url: "/admin/mitarbeiter", icon: Users },
       { title: "Mitarbeiter-Termine", url: "/admin/appointments", icon: CalendarDays },
+      { title: "Onboarding-FAQ", url: "/admin/faq", icon: ClipboardList },
     ],
   },
   {

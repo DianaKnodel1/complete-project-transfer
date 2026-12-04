@@ -98,6 +98,31 @@ export default function FloatingChat() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [pendingAttachment, setPendingAttachment] = useState<ChatAttachment | null>(null);
   const [hasMore, setHasMore] = useState(false);
+  const [bubbleDismissed, setBubbleDismissed] = useState(false);
+  const [notifPerm, setNotifPerm] = useState<string>(() =>
+    typeof window !== "undefined" && "Notification" in window ? Notification.permission : "unsupported",
+  );
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const base = document.title.replace(/^\(\d+\)\s+Neue Nachricht ·\s*/, "");
+    document.title = unread > 0 ? `(${unread}) Neue Nachricht · ${base}` : base;
+  }, [unread]);
+
+  useEffect(() => {
+    if (unread > 0) setBubbleDismissed(false);
+  }, [unread]);
+
+  const latestUnread = humanMessages
+    .slice()
+    .reverse()
+    .find((m) => m.sender_id !== user?.id && !m.read);
+
+  const requestBrowserNotifications = async () => {
+    if (typeof window === "undefined" || !("Notification" in window)) return;
+    const res = await Notification.requestPermission();
+    setNotifPerm(res);
+  };
   const [loadingOlder, setLoadingOlder] = useState(false);
   // Fallback-Empfänger: letzter Absender, der mir geschrieben hat (falls kein
   // team_leader_id im Profil hinterlegt ist).
@@ -378,7 +403,44 @@ export default function FloatingChat() {
   return (
     <>
       {!open && (
-        <div className="fixed bottom-6 right-6 z-50">
+        <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+          {unread > 0 && !bubbleDismissed && (
+            <div className="w-72 max-w-[calc(100vw-3rem)] rounded-2xl border border-border bg-card p-3.5 shadow-xl space-y-2.5 animate-fade-in">
+              <div className="flex items-center gap-2.5">
+                {leader.avatar_url ? (
+                  <img src={leader.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover shrink-0" />
+                ) : (
+                  <div className="h-9 w-9 rounded-full bg-primary/15 text-primary grid place-items-center text-xs font-bold shrink-0">
+                    {leaderInitials}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-foreground truncate">{leader.name}</p>
+                  <p className="text-[11px] text-muted-foreground truncate">{tenant?.name ?? "Teamleiter"}</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                {latestUnread?.message || "Sie haben eine neue Nachricht im Chat."}
+              </p>
+              <div className="flex items-center gap-2">
+                <Button size="sm" className="h-7 text-xs flex-1" onClick={() => setOpen(true)}>
+                  Antworten
+                </Button>
+                <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setBubbleDismissed(true)}>
+                  Später
+                </Button>
+              </div>
+              {notifPerm === "default" && (
+                <button
+                  type="button"
+                  onClick={requestBrowserNotifications}
+                  className="w-full text-[11px] text-primary hover:underline text-left pt-1 border-t border-border/60"
+                >
+                  Benachrichtigungen erlauben, damit Sie nichts verpassen
+                </button>
+              )}
+            </div>
+          )}
           <ChatButton onClick={() => setOpen(true)} unread={unread} hasNewMessage={hasNewMessage} />
         </div>
       )}

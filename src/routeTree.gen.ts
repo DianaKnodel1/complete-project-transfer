@@ -44,6 +44,7 @@ import { Route as AdminCalendlyRouteImport } from './routes/admin.calendly'
 import { Route as AdminChatRouteImport } from './routes/admin.chat'
 import { Route as AdminChatFaqRouteImport } from './routes/admin.chat-faq'
 import { Route as AdminContractsRouteImport } from './routes/admin.contracts'
+import { Route as AdminFaqRouteImport } from './routes/admin.faq'
 import { Route as AdminInfrastructureRouteImport } from './routes/admin.infrastructure'
 import { Route as AdminKycRouteImport } from './routes/admin.kyc'
 import { Route as AdminLandingGeneratorRouteImport } from './routes/admin.landing-generator'
@@ -60,6 +61,7 @@ import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminSmsRouteImport } from './routes/admin.sms'
 import { Route as AdminStatistikenRouteImport } from './routes/admin.statistiken'
 import { Route as AdminTenantsRouteImport } from './routes/admin.tenants'
+import { Route as AdminTodoRouteImport } from './routes/admin.todo'
 import { Route as AdminTransactionsRouteImport } from './routes/admin.transactions'
 import { Route as AdminUploadsRouteImport } from './routes/admin.uploads'
 import { Route as AdminVermittlungRouteImport } from './routes/admin.vermittlung'
@@ -274,6 +276,11 @@ const AdminContractsRoute = AdminContractsRouteImport.update({
   path: '/contracts',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminFaqRoute = AdminFaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminInfrastructureRoute = AdminInfrastructureRouteImport.update({
   id: '/infrastructure',
   path: '/infrastructure',
@@ -352,6 +359,11 @@ const AdminStatistikenRoute = AdminStatistikenRouteImport.update({
 const AdminTenantsRoute = AdminTenantsRouteImport.update({
   id: '/tenants',
   path: '/tenants',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTodoRoute = AdminTodoRouteImport.update({
+  id: '/todo',
+  path: '/todo',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminTransactionsRoute = AdminTransactionsRouteImport.update({
@@ -598,6 +610,7 @@ export interface FileRoutesByFullPath {
   '/admin/chat': typeof AdminChatRoute
   '/admin/chat-faq': typeof AdminChatFaqRoute
   '/admin/contracts': typeof AdminContractsRoute
+  '/admin/faq': typeof AdminFaqRoute
   '/admin/infrastructure': typeof AdminInfrastructureRoute
   '/admin/kyc': typeof AdminKycRoute
   '/admin/landing-generator': typeof AdminLandingGeneratorRoute
@@ -614,6 +627,7 @@ export interface FileRoutesByFullPath {
   '/admin/sms': typeof AdminSmsRoute
   '/admin/statistiken': typeof AdminStatistikenRoute
   '/admin/tenants': typeof AdminTenantsRoute
+  '/admin/todo': typeof AdminTodoRoute
   '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/uploads': typeof AdminUploadsRoute
   '/admin/vermittlung': typeof AdminVermittlungRoute
@@ -688,6 +702,7 @@ export interface FileRoutesByTo {
   '/admin/chat': typeof AdminChatRoute
   '/admin/chat-faq': typeof AdminChatFaqRoute
   '/admin/contracts': typeof AdminContractsRoute
+  '/admin/faq': typeof AdminFaqRoute
   '/admin/infrastructure': typeof AdminInfrastructureRoute
   '/admin/kyc': typeof AdminKycRoute
   '/admin/landing-generator': typeof AdminLandingGeneratorRoute
@@ -704,6 +719,7 @@ export interface FileRoutesByTo {
   '/admin/sms': typeof AdminSmsRoute
   '/admin/statistiken': typeof AdminStatistikenRoute
   '/admin/tenants': typeof AdminTenantsRoute
+  '/admin/todo': typeof AdminTodoRoute
   '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/uploads': typeof AdminUploadsRoute
   '/admin/vermittlung': typeof AdminVermittlungRoute
@@ -781,6 +797,7 @@ export interface FileRoutesById {
   '/admin/chat': typeof AdminChatRoute
   '/admin/chat-faq': typeof AdminChatFaqRoute
   '/admin/contracts': typeof AdminContractsRoute
+  '/admin/faq': typeof AdminFaqRoute
   '/admin/infrastructure': typeof AdminInfrastructureRoute
   '/admin/kyc': typeof AdminKycRoute
   '/admin/landing-generator': typeof AdminLandingGeneratorRoute
@@ -797,6 +814,7 @@ export interface FileRoutesById {
   '/admin/sms': typeof AdminSmsRoute
   '/admin/statistiken': typeof AdminStatistikenRoute
   '/admin/tenants': typeof AdminTenantsRoute
+  '/admin/todo': typeof AdminTodoRoute
   '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/uploads': typeof AdminUploadsRoute
   '/admin/vermittlung': typeof AdminVermittlungRoute
@@ -874,6 +892,7 @@ export interface FileRouteTypes {
     | '/admin/chat'
     | '/admin/chat-faq'
     | '/admin/contracts'
+    | '/admin/faq'
     | '/admin/infrastructure'
     | '/admin/kyc'
     | '/admin/landing-generator'
@@ -890,6 +909,7 @@ export interface FileRouteTypes {
     | '/admin/sms'
     | '/admin/statistiken'
     | '/admin/tenants'
+    | '/admin/todo'
     | '/admin/transactions'
     | '/admin/uploads'
     | '/admin/vermittlung'
@@ -964,6 +984,7 @@ export interface FileRouteTypes {
     | '/admin/chat'
     | '/admin/chat-faq'
     | '/admin/contracts'
+    | '/admin/faq'
     | '/admin/infrastructure'
     | '/admin/kyc'
     | '/admin/landing-generator'
@@ -980,6 +1001,7 @@ export interface FileRouteTypes {
     | '/admin/sms'
     | '/admin/statistiken'
     | '/admin/tenants'
+    | '/admin/todo'
     | '/admin/transactions'
     | '/admin/uploads'
     | '/admin/vermittlung'
@@ -1056,6 +1078,7 @@ export interface FileRouteTypes {
     | '/admin/chat'
     | '/admin/chat-faq'
     | '/admin/contracts'
+    | '/admin/faq'
     | '/admin/infrastructure'
     | '/admin/kyc'
     | '/admin/landing-generator'
@@ -1072,6 +1095,7 @@ export interface FileRouteTypes {
     | '/admin/sms'
     | '/admin/statistiken'
     | '/admin/tenants'
+    | '/admin/todo'
     | '/admin/transactions'
     | '/admin/uploads'
     | '/admin/vermittlung'
@@ -1404,6 +1428,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminContractsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/faq': {
+      id: '/admin/faq'
+      path: '/faq'
+      fullPath: '/admin/faq'
+      preLoaderRoute: typeof AdminFaqRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/infrastructure': {
       id: '/admin/infrastructure'
       path: '/infrastructure'
@@ -1514,6 +1545,13 @@ declare module '@tanstack/react-router' {
       path: '/tenants'
       fullPath: '/admin/tenants'
       preLoaderRoute: typeof AdminTenantsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/todo': {
+      id: '/admin/todo'
+      path: '/todo'
+      fullPath: '/admin/todo'
+      preLoaderRoute: typeof AdminTodoRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/transactions': {
@@ -1865,6 +1903,7 @@ interface AdminRouteChildren {
   AdminChatRoute: typeof AdminChatRoute
   AdminChatFaqRoute: typeof AdminChatFaqRoute
   AdminContractsRoute: typeof AdminContractsRoute
+  AdminFaqRoute: typeof AdminFaqRoute
   AdminInfrastructureRoute: typeof AdminInfrastructureRoute
   AdminKycRoute: typeof AdminKycRoute
   AdminLandingGeneratorRoute: typeof AdminLandingGeneratorRoute
@@ -1881,6 +1920,7 @@ interface AdminRouteChildren {
   AdminSmsRoute: typeof AdminSmsRoute
   AdminStatistikenRoute: typeof AdminStatistikenRoute
   AdminTenantsRoute: typeof AdminTenantsRoute
+  AdminTodoRoute: typeof AdminTodoRoute
   AdminTransactionsRoute: typeof AdminTransactionsRoute
   AdminUploadsRoute: typeof AdminUploadsRoute
   AdminVermittlungRoute: typeof AdminVermittlungRoute
@@ -1902,6 +1942,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminChatRoute: AdminChatRoute,
   AdminChatFaqRoute: AdminChatFaqRoute,
   AdminContractsRoute: AdminContractsRoute,
+  AdminFaqRoute: AdminFaqRoute,
   AdminInfrastructureRoute: AdminInfrastructureRoute,
   AdminKycRoute: AdminKycRoute,
   AdminLandingGeneratorRoute: AdminLandingGeneratorRoute,
@@ -1918,6 +1959,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSmsRoute: AdminSmsRoute,
   AdminStatistikenRoute: AdminStatistikenRoute,
   AdminTenantsRoute: AdminTenantsRoute,
+  AdminTodoRoute: AdminTodoRoute,
   AdminTransactionsRoute: AdminTransactionsRoute,
   AdminUploadsRoute: AdminUploadsRoute,
   AdminVermittlungRoute: AdminVermittlungRoute,

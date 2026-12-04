@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { OnboardingStepHeader } from "@/components/OnboardingStepHeader";
+import { OnboardingTrustBox } from "@/components/OnboardingTrustBox";
+import { evaluateContractReadiness } from "@/lib/onboarding-checks";
 import { ArrowLeft, CheckCircle2, Loader2, Download, Briefcase } from "lucide-react";
 import StepContract from "@/components/register/StepContract";
 import { SupportCTA } from "@/components/SupportCTA";
@@ -167,6 +169,14 @@ function ContractPage() {
       if (contracts && contracts.length > 0) setContract(contracts[0] as unknown as Contract);
       setProfile(profileData);
       if (profileData?.full_name && !signatureName) setSignatureName(profileData.full_name);
+      if (profileData && !profileData.contract_signed_at) {
+        (supabase as any)
+          .from("profiles")
+          .update({ contract_opened_at: new Date().toISOString() })
+          .eq("user_id", user.id)
+          .is("contract_opened_at", null)
+          .then(() => {});
+      }
       if (profileData?.tenant_id) {
         const { data: t } = await supabase
           .from("tenants")
@@ -511,6 +521,29 @@ function ContractPage() {
       <div className="p-6 lg:p-8 max-w-2xl mx-auto space-y-4">
         <OnboardingStepHeader step={1} reassurance="Ihr Vertrag ist fair geregelt und kann jederzeit fristgerecht gekündigt werden." />
         <h1 className="text-xl font-heading font-bold">Arbeitsvertrag unterschreiben</h1>
+        {(() => {
+          const t = (tenant as any) ?? null;
+          const readiness = evaluateContractReadiness({
+            signedAt: profile?.contract_signed_at ?? null,
+            companySignatureUrl: t?.company_signature_url ?? null,
+            companyRegisterNumber: t?.company_register_number ?? null,
+            companyRegisterCourt: t?.company_register_court ?? null,
+            companyAddress: t?.company_address ?? null,
+            companyCeoName: t?.company_ceo_name ?? null,
+          });
+          if (t && readiness.state === "blocked") {
+            return (
+              <Card>
+                <CardContent className="py-8 text-center space-y-2">
+                  <p className="font-semibold text-foreground">Ihr Arbeitsvertrag wird gerade vorbereitet</p>
+                  <p className="text-sm text-muted-foreground">
+                    Sobald Ihr Vertrag vollständig bereitliegt, erhalten Sie automatisch eine Nachricht im Chat.
+                  </p>
+                </CardContent>
+              </Card>
+            );
+          }
+          return (
         <Card>
           <CardContent className="pt-6">
             <StepContract
@@ -535,6 +568,9 @@ function ContractPage() {
             />
           </CardContent>
         </Card>
+          );
+        })()}
+        <OnboardingTrustBox focus="contract" />
         <SupportCTA topic="Arbeitsvertrag" hint="Etwas am Vertrag unklar? Schreib uns kurz — wir antworten meist innerhalb weniger Minuten." />
         <StepSuccessModal
           open={successOpen}

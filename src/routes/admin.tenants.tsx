@@ -57,6 +57,10 @@ function TenantForm({ tenant, onSaved }: { tenant?: Tenant; onSaved: () => void 
   const [companyEmail, setCompanyEmail] = useState(tenant?.company_email ?? "");
   const [companyCity, setCompanyCity] = useState((tenant as any)?.company_city ?? "");
   const [companyCeoName, setCompanyCeoName] = useState((tenant as any)?.company_ceo_name ?? "");
+  const [companyRegisterCourt, setCompanyRegisterCourt] = useState((tenant as any)?.company_register_court ?? "");
+  const [companyRegisterNumber, setCompanyRegisterNumber] = useState((tenant as any)?.company_register_number ?? "");
+  const [companyPhone, setCompanyPhone] = useState((tenant as any)?.company_phone ?? "");
+  const [welcomeChatMessage, setWelcomeChatMessage] = useState((tenant as any)?.welcome_chat_message ?? "");
   const [contractAdditions, setContractAdditions] = useState(tenant?.contract_additions ?? "");
   const [allowedEmploymentTypes, setAllowedEmploymentTypes] = useState<string[]>(
     ((tenant as any)?.allowed_employment_types as string[] | undefined) ?? ["minijob", "teilzeit", "vollzeit"]
@@ -131,6 +135,10 @@ function TenantForm({ tenant, onSaved }: { tenant?: Tenant; onSaved: () => void 
       company_email: companyEmail.trim() || null,
       company_city: companyCity.trim() || null,
       company_ceo_name: companyCeoName.trim() || null,
+      company_register_court: companyRegisterCourt.trim() || null,
+      company_register_number: companyRegisterNumber.trim() || null,
+      company_phone: companyPhone.trim() || null,
+      welcome_chat_message: welcomeChatMessage.trim() || null,
       contract_additions: contractAdditions.trim() || null,
       allowed_employment_types:
         allowedEmploymentTypes.length > 0 ? allowedEmploymentTypes : ["minijob", "teilzeit", "vollzeit"],
@@ -360,6 +368,31 @@ function TenantForm({ tenant, onSaved }: { tenant?: Tenant; onSaved: () => void 
             />
           </div>
         )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <div className="space-y-1">
+            <Label className="text-xs">Registergericht</Label>
+            <Input value={companyRegisterCourt} onChange={(e) => setCompanyRegisterCourt(e.target.value)} placeholder="z. B. Amtsgericht Berlin" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs">Handelsregister-Nr.</Label>
+            <Input value={companyRegisterNumber} onChange={(e) => setCompanyRegisterNumber(e.target.value)} placeholder="z. B. HRB 123456" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs">Telefon (Impressum)</Label>
+            <Input value={companyPhone} onChange={(e) => setCompanyPhone(e.target.value)} placeholder="z. B. +49 30 123456" />
+          </div>
+        </div>
+
+        <div className="space-y-1 pt-2">
+          <Label className="text-xs">Begrüßungsnachricht im Chat (Teamleiter)</Label>
+          <Textarea
+            rows={4}
+            value={welcomeChatMessage}
+            onChange={(e) => setWelcomeChatMessage(e.target.value)}
+            placeholder="Leer lassen für die Standard-Begrüßung. Platzhalter: {vorname}, {firma}, {teamleiter}"
+          />
+        </div>
       </div>
 
       <div className="space-y-3 border-t border-border pt-4">
