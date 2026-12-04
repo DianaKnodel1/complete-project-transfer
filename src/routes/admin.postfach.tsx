@@ -3,19 +3,24 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { AutoGrowTextarea } from "@/components/ui/auto-grow-textarea";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, PenSquare, Search, RefreshCw, Reply, Send, CheckCheck } from "lucide-react";
+import { ArrowLeft, Loader2, PenSquare, Search, RefreshCw, Reply, Send, CheckCheck, FileText } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { AttachmentPicker, AttachmentList, type PendingAttachment } from "@/components/mail/MailAttachments";
 import { syncInbox, listMailThreads, getMailThread, setThreadHandled, sendPortalMail, getMailComposeContext } from "@/lib/lead-mailing.functions";
+import { listMailFolders, createMailFolder, renameMailFolder, deleteMailFolder, assignThreadFolder } from "@/lib/postfach-tools.functions";
+import { getMailAiSuggestion } from "@/lib/ai-chat-helper.functions";
+import { PostfachFoldersBar, type MailFolder } from "@/components/mail/PostfachFoldersBar";
+import { PostfachContractDialog } from "@/components/mail/PostfachContractDialog";
+import { AiReplyTools, type RefineMode } from "@/components/ai/AiReplyTools";
 import { ComposeMailDialog } from "@/components/mail/ComposeMailDialog";
 import { MailTemplatePicker } from "@/components/mail/MailTemplatePicker";
 import { CallAppointmentDialog } from "@/components/calls/CallDialogs";
 import { useAuth } from "@/contexts/AuthContext";
 import { CalendarPlus } from "lucide-react";
-import { MAIL_BLOCK_PREFIX } from "@/lib/lead-mailing";
+import { MAIL_BLOCK_PREFIX, normalizeMailAddress } from "@/lib/lead-mailing";
 async function sendWithOverride(fn: (o: boolean) => Promise<unknown>) {
   try { return await fn(false); } catch (e: any) {
     const msg = String(e?.message ?? "");
@@ -75,6 +80,27 @@ function PostfachPage() {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [composeOpen, setComposeOpen] = useState(false);
+  const [contractOpen, setContractOpen] = useState(false);
+  const [autoMoveContractFolder, setAutoMoveContractFolder] = useState(false);
+  const [generatingAi, setGeneratingAi] = useState(false);
+  const [folders, setFolders] = useState<MailFolder[]>([]);
+  const [folderByPeer, setFolderByPeer] = useState<Record<string, string>>({});
+  const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
+  const listFoldersFn = useServerFn(listMailFolders);
+  const createFolderFn = useServerFn(createMailFolder);
+  const renameFolderFn = useServerFn(renameMailFolder);
+  const deleteFolderFn = useServerFn(deleteMailFolder);
+  const assignFolderFn = useServerFn(assignThreadFolder);
+  const mailAiFn = useServerFn(getMailAiSuggestion);
+
+  const loadFolders = useCallback(async () => {
+    try {
+      const r = await listFoldersFn();
+      setFolders(r.folders);
+      setFolderByPeer(r.byPeer);
+    } catch { /* Migration evtl. noch nicht eingespielt */ }
+  }, [listFoldersFn]);
+  useEffect(() => { void loadFolders(); }, [loadFolders]);
   const [unreadTotal, setUnreadTotal] = useState(0);
   const [syncing, setSyncing] = useState(false);
   const [syncNotice, setSyncNotice] = useState<{ error: boolean; text: string } | null>(null);
@@ -131,8 +157,31 @@ function PostfachPage() {
     setSubject(t.subject?.startsWith("Re:") ? t.subject : `Re: ${t.subject ?? "Ihre Nachricht"}`);
     setText("");
     setPickTenant("");
+    setAutoMoveContractFolder(false);
     const r = await threadFn({ data: { peer: t.peer } });
     setMessages(r.messages);
+  };
+
+  const draftWithAi = async (opts?: { instruction?: string; snippetBody?: string; refine?: RefineMode }) => {
+    if (!selected || generatingAi) return;
+    setGeneratingAi(true);
+    try {
+      const res = await mailAiFn({
+        data: {
+          peer: selected.peer,
+          tenantId: selected.tenant_id ?? (pickTenant || null),
+          applicationId: selected.application_id ?? null,
+          profileId: selected.profile_id ?? null,
+          instruction: opts?.instruction,
+          snippetBody: opts?.snippetBody,
+          currentDraft: opts?.refine ? text : undefined,
+          refine: opts?.refine,
+        },
+      });
+      if (res.suggestion) setText(res.suggestion);
+      else toast.error((res as any).error ?? "Entwurf konnte nicht erstellt werden.");
+    } catch (e: any) { toast.error(e?.message ?? "Entwurf fehlgeschlagen"); }
+    finally { setGeneratingAi(false); }
   };
 
   const send = async () => {
@@ -142,9 +191,17 @@ function PostfachPage() {
     setSending(true);
     try {
       await sendWithOverride((override) => sendFn({ data: { to: selected.peer, tenantId, subject, text, profileId: selected.profile_id, applicationId: selected.application_id, override, attachments: files.map(({ name, type, data }) => ({ name, type, data })) } }));
+      if (autoMoveContractFolder) {
+        const contractFolder = folders.find((f) => /arbeitsvertrag/i.test(f.name));
+        if (contractFolder) {
+          await assignFolderFn({ data: { peer: selected.peer, folderId: contractFolder.id } }).catch(() => {});
+          setFolderByPeer((m) => ({ ...m, [normalizeMailAddress(selected.peer)]: contractFolder.id }));
+        }
+      }
       toast.success("Antwort gesendet");
       setText("");
       setFiles([]);
+      setAutoMoveContractFolder(false);
       await open(selected);
       await load();
     } catch (e: any) { toast.error(e?.message ?? "Senden fehlgeschlagen"); }
@@ -188,12 +245,29 @@ function PostfachPage() {
         </div>
       </div>
 
+      <PostfachFoldersBar
+        folders={folders}
+        activeFolderId={activeFolderId}
+        canEdit={isAdmin}
+        counts={(threads ?? []).reduce<Record<string, number>>((acc, t) => {
+          const fid = folderByPeer[normalizeMailAddress(t.peer)];
+          if (fid) acc[fid] = (acc[fid] ?? 0) + 1;
+          return acc;
+        }, {})}
+        onSelect={setActiveFolderId}
+        onCreate={async (name) => { await createFolderFn({ data: { name } }); await loadFolders(); }}
+        onRename={async (id, name) => { await renameFolderFn({ data: { id, name } }); await loadFolders(); }}
+        onDelete={async (id) => { await deleteFolderFn({ data: { id } }); if (activeFolderId === id) setActiveFolderId(null); await loadFolders(); }}
+      />
+
       <div className="grid md:grid-cols-[minmax(280px,400px)_minmax(0,1fr)] gap-4">
         <div className={`${selected ? "hidden md:block" : ""} min-w-0 rounded-3xl border border-border bg-card overflow-hidden`}>
           <div className="divide-y divide-border h-[70vh] overflow-auto">
             {threads === null && <div className="p-4"><Loader2 className="h-4 w-4 animate-spin" /></div>}
-            {threads?.length === 0 && <div className="p-4 text-sm text-muted-foreground">Keine Nachrichten.</div>}
-            {threads?.map((t) => (
+            {threads?.filter((t) => !activeFolderId || folderByPeer[normalizeMailAddress(t.peer)] === activeFolderId).length === 0 && <div className="p-4 text-sm text-muted-foreground">Keine Nachrichten.</div>}
+            {threads?.filter((t) => !activeFolderId || folderByPeer[normalizeMailAddress(t.peer)] === activeFolderId).map((t) => {
+              const tf = folders.find((f) => f.id === folderByPeer[normalizeMailAddress(t.peer)]);
+              return (
               <button type="button" key={t.message_id ?? t.peer} onClick={() => open(t)}
                 className={`block w-full min-w-0 text-left p-3.5 hover:bg-accent ${selected?.peer === t.peer ? "bg-accent" : ""}`}>
                 <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
@@ -211,12 +285,18 @@ function PostfachPage() {
                     {t.contact
                       ? <Badge variant="secondary" className="h-5 text-[10px] px-1.5 max-w-[14rem] truncate">Kontaktanfrage{t.site ? ` · ${t.site}` : ""}</Badge>
                       : <Badge variant="outline" className="h-5 text-[10px] px-1.5">E-Mail · {KIND_LABEL[t.kind] ?? ""}</Badge>}
+                    {tf && (
+                      <Badge variant="outline" className="h-5 text-[10px] px-1.5 gap-1">
+                        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: tf.color }} />{tf.name}
+                      </Badge>
+                    )}
                     {t.unread > 0 && <Badge className="h-5 text-[10px] px-1.5">{t.unread} neu</Badge>}
                     {t.last_direction === "out" && t.last_opened && <Badge variant="secondary" className="h-5 text-[10px] px-1.5 gap-1"><CheckCheck className="h-3 w-3" />geöffnet</Badge>}
                   </div>
                 </div>
               </button>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -234,6 +314,31 @@ function PostfachPage() {
                   )}
                 </div>
                 <div className="flex flex-wrap gap-2">
+                  {isAdmin && folders.length > 0 && (
+                    <select
+                      aria-label="Fach zuordnen"
+                      value={folderByPeer[normalizeMailAddress(selected.peer)] ?? ""}
+                      onChange={async (e) => {
+                        const fid = e.target.value || null;
+                        await assignFolderFn({ data: { peer: selected.peer, folderId: fid } });
+                        setFolderByPeer((m) => {
+                          const next = { ...m };
+                          const k = normalizeMailAddress(selected.peer);
+                          if (fid) next[k] = fid; else delete next[k];
+                          return next;
+                        });
+                      }}
+                      className="h-8 rounded-full border border-input bg-background px-3 text-xs"
+                    >
+                      <option value="">Kein Fach</option>
+                      {folders.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+                    </select>
+                  )}
+                  {isAdmin && (
+                    <Button size="sm" variant="outline" className="rounded-full gap-1.5" onClick={() => setContractOpen(true)}>
+                      <FileText className="h-4 w-4" /><span>Arbeitsvertrag erstellen</span>
+                    </Button>
+                  )}
                   {(selected.profile_id || selected.application_id) && (
                     <Button size="sm" className="rounded-full gap-1.5" onClick={() => setApptOpen(true)}><CalendarPlus className="h-4 w-4" /><span>Termin anlegen</span></Button>
                   )}
@@ -258,11 +363,18 @@ function PostfachPage() {
                 ))}
               </div>
               <div className="space-y-2 border-t border-border pt-3">
+                <AiReplyTools
+                  peerKey={normalizeMailAddress(selected.peer)}
+                  canEdit={isAdmin}
+                  generating={generatingAi}
+                  hasDraft={Boolean(text.trim())}
+                  onGenerate={(opts) => void draftWithAi(opts)}
+                />
                 <MailTemplatePicker tenantId={selected.tenant_id ?? (pickTenant || null)} keepSubject
                   vars={{ Vorname: String(selected.name ?? "").split(" ")[0] ?? "", Nachname: String(selected.name ?? "").split(" ").slice(1).join(" "), Firma: senders.find((x) => x.tenant_id === (selected.tenant_id ?? pickTenant))?.name ?? "" }}
                   onApply={(_s, body) => setText(body)} />
                 <Input value={subject} onChange={(e) => setSubject(e.target.value)} />
-                <Textarea rows={6} placeholder="Antwort schreiben … (Signatur wird automatisch angehängt)" value={text} onChange={(e) => setText(e.target.value)} />
+                <AutoGrowTextarea minRows={6} maxHeight="50vh" placeholder="Antwort schreiben … (Signatur wird automatisch angehängt)" value={text} onChange={(e) => setText(e.target.value)} />
                 {!selected.tenant_id && (
                   <select aria-label="Firma wählen" value={pickTenant} onChange={(e) => setPickTenant(e.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
                     <option value="">Firma wählen …</option>
@@ -281,6 +393,15 @@ function PostfachPage() {
 
       <CallAppointmentDialog open={apptOpen} onOpenChange={setApptOpen} applicationId={selected?.application_id ?? null} profileId={selected?.profile_id ?? null} name={selected?.name ?? ""} />
       <ComposeMailDialog open={composeOpen} onOpenChange={setComposeOpen} onSent={load} />
+      <PostfachContractDialog
+        open={contractOpen}
+        onOpenChange={setContractOpen}
+        peer={selected?.peer ?? ""}
+        tenantId={selected?.tenant_id ?? (pickTenant || null)}
+        applicationId={selected?.application_id ?? null}
+        profileId={selected?.profile_id ?? null}
+        onAttach={(file, autoMove) => { setFiles((prev) => [...prev, file]); setAutoMoveContractFolder(autoMove); }}
+      />
     </div>
   );
 }

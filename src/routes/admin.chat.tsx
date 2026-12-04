@@ -29,7 +29,9 @@ import { cn } from "@/lib/utils";
 import { getLastSignIns } from "@/lib/last-sign-ins.functions";
 import { replaceMessages, useChatResync, type ChatConnectionState } from "@/lib/chat-sync";
 import { computeOpenCase, isInternalNote, isRealAdminReply } from "@/lib/chat-open-status";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AutoGrowTextarea } from "@/components/ui/auto-grow-textarea";
+import { AiReplyTools, type RefineMode } from "@/components/ai/AiReplyTools";
 import { fetchAll } from "@/lib/fetch-all";
 import { useOnlineUsers } from "@/hooks/use-presence";
 import { useSearchParams } from "@/lib/router-compat";
@@ -678,7 +680,7 @@ function AdminChatPage() {
     setMessages((prev) => prev.filter((m) => m.id !== msg.id));
   };
 
-  const generateSuggestion = async (opts?: { silent?: boolean }) => {
+  const generateSuggestion = async (opts?: { silent?: boolean; instruction?: string; snippetBody?: string; refine?: RefineMode }) => {
     if (!selectedUserId || generatingAi) return;
     setGeneratingAi(true);
     try {
@@ -686,17 +688,15 @@ function AdminChatPage() {
       const conv = conversations.find(c => c.user_id === selectedUserId);
       const teamLeaderName = user?.user_metadata?.full_name || conv?.tenantName || "Teamleiter";
 
-      const context = messages.slice(-8).map(m => ({
-        role: adminIdsRef.current.has(m.sender_id) ? "assistant" : "user" as "assistant" | "user",
-        content: m.message
-      }));
-
       const res = await aiSuggestionFn({
         data: {
           userId: selectedUserId,
           lastMessage: lastMsg,
-          context,
-          teamLeaderName
+          teamLeaderName,
+          instruction: opts?.instruction,
+          snippetBody: opts?.snippetBody,
+          currentDraft: opts?.refine ? newMessage : undefined,
+          refine: opts?.refine,
         }
       });
       if (res.suggestion) {
@@ -1549,25 +1549,7 @@ function AdminChatPage() {
                         ? "bg-primary text-primary-foreground rounded-br-md"
                         : "bg-muted text-foreground rounded-bl-md"
                     )}>
-                      {editingId === msg.id ? (
-                        <div className="space-y-2 w-60 max-w-full">
-                          <Textarea
-                            value={editDraft}
-                            onChange={(e) => setEditDraft(e.target.value)}
-                            rows={2}
-                            className="text-sm bg-background text-foreground"
-                          />
-                          <div className="flex gap-1 justify-end">
-                            <Button size="sm" variant="ghost" onClick={cancelEdit} className="h-7 text-xs">
-                              <X className="h-3.5 w-3.5" />
-                            </Button>
-                            <Button size="sm" onClick={() => saveEdit(msg)} className="h-7 text-xs">
-                              <Check className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                        </div>
-                      ) : (
-                        <>
+                      <>
                           {msg.message && <p className="whitespace-pre-wrap">{msg.message}</p>}
                           {msg.attachment_url && msg.attachment_type && (
                             <AttachmentPreview
@@ -1595,27 +1577,26 @@ function AdminChatPage() {
                             </Button>
                           )}
                           {isMine && !isAi && !msg.delivery_status && (
-                            <div className="absolute -top-3 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                            <div className="absolute -top-3.5 right-2 opacity-85 group-hover:opacity-100 transition-opacity flex gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => startEdit(msg)}
                                 title="Bearbeiten"
-                                className="h-6 w-6 rounded-full bg-background border border-border flex items-center justify-center text-muted-foreground hover:text-primary shadow-sm"
+                                className="h-7 w-7 rounded-full bg-card border border-border flex items-center justify-center text-foreground hover:text-primary shadow-md"
                               >
-                                <Pencil className="h-3 w-3" />
+                                <Pencil className="h-3.5 w-3.5" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => deleteMessage(msg)}
                                 title="Löschen"
-                                className="h-6 w-6 rounded-full bg-background border border-border flex items-center justify-center text-muted-foreground hover:text-destructive shadow-sm"
+                                className="h-7 w-7 rounded-full bg-card border border-border flex items-center justify-center text-foreground hover:text-destructive shadow-md"
                               >
-                                <Trash2 className="h-3 w-3" />
+                                <Trash2 className="h-3.5 w-3.5" />
                               </button>
                             </div>
                           )}
-                        </>
-                      )}
+                      </>
                     </div>
                   </div>
                 );
@@ -1638,7 +1619,7 @@ function AdminChatPage() {
                 </div>
               )}
               {(suggestionActive || generatingAi) && (
-                <div className="flex items-center gap-2 text-xs rounded-lg border border-blue-200 bg-blue-50/60 px-3 py-2 text-blue-700">
+                <div className="flex items-center gap-2 text-xs rounded-lg border border-primary/40 bg-card px-3 py-2 text-foreground shadow-sm">
                   <Sparkles className="h-3.5 w-3.5 shrink-0" />
                   <span className="flex-1">
                     {generatingAi ? "Vorschlag wird erstellt …" : "Vorschlag — bitte prüfen, ändern oder senden."}
@@ -1661,6 +1642,15 @@ function AdminChatPage() {
                   </button>
                 </div>
               )}
+              {selectedUserId && (
+                <AiReplyTools
+                  peerKey={`user:${selectedUserId}`}
+                  canEdit={true}
+                  generating={generatingAi}
+                  hasDraft={Boolean(newMessage.trim())}
+                  onGenerate={(opts) => void generateSuggestion(opts)}
+                />
+              )}
               <div className="flex items-end gap-2">
                 <ChatAttachmentButton
                   userId={user!.id}
@@ -1668,13 +1658,14 @@ function AdminChatPage() {
                   disabled={!selectedUserId}
                 />
                 <EmojiPicker onSelect={(e) => setNewMessage((m) => m + e)} />
-                <Textarea
+                <AutoGrowTextarea
                   value={newMessage}
                   onChange={(e) => { setNewMessage(e.target.value); setSuggestionActive(false); broadcastTyping(e.target.value); }}
                   onKeyDown={handleKeyDown}
                   placeholder="Nachricht schreiben… (Enter = neue Zeile, Strg+Enter = senden)"
-                  rows={3}
-                  className="flex-1 min-h-[80px] max-h-60 resize-y py-2 text-sm focus-visible:ring-blue-500"
+                  minRows={5}
+                  maxHeight="50vh"
+                  className="flex-1 min-h-[120px] py-2.5 text-sm bg-background text-foreground focus-visible:ring-primary"
                 />
                 <div className="flex flex-col gap-2">
                   <Button
@@ -1706,6 +1697,41 @@ function AdminChatPage() {
           </>
         )}
       </div>
+      <Dialog open={Boolean(editingId)} onOpenChange={(o) => { if (!o) cancelEdit(); }}>
+        <DialogContent className="bg-card text-card-foreground border-border sm:max-w-[700px] shadow-2xl">
+          <DialogHeader>
+            <DialogTitle>Nachricht bearbeiten</DialogTitle>
+            <DialogDescription>Strg+Enter speichert, Esc bricht ab.</DialogDescription>
+          </DialogHeader>
+          <AutoGrowTextarea
+            autoFocus
+            minRows={12}
+            maxHeight="60vh"
+            value={editDraft}
+            onChange={(e) => setEditDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                const target = messages.find((m) => m.id === editingId);
+                if (target) void saveEdit(target);
+              }
+            }}
+            className="text-sm bg-background text-foreground whitespace-pre-wrap"
+          />
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={cancelEdit}>Abbrechen</Button>
+            <Button
+              type="button"
+              onClick={() => {
+                const target = messages.find((m) => m.id === editingId);
+                if (target) void saveEdit(target);
+              }}
+            >
+              Speichern
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

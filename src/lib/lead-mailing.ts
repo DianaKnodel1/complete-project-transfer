@@ -206,8 +206,8 @@ export function matchMailsToPeople<T extends { id: string; created_at: string; a
   const byPerson: Record<string, T[]> = {};
   for (const p of people) {
     const ids = new Set(p.ids.filter(Boolean));
-    const emails = new Set(p.emails.filter(Boolean).map((e) => e.toLowerCase()));
-    const list = sorted.filter((m) => (m.application_id && ids.has(m.application_id)) || (m.profile_id && ids.has(m.profile_id)) || (m.peer_email && emails.has(m.peer_email.toLowerCase())));
+    const emails = new Set(p.emails.filter(Boolean).map((e) => normalizeMailAddress(e)));
+    const list = sorted.filter((m) => (m.application_id && ids.has(m.application_id)) || (m.profile_id && ids.has(m.profile_id)) || (m.peer_email && emails.has(normalizeMailAddress(m.peer_email))));
     byPerson[p.id] = list;
     if (list[0]) latest[p.id] = list[0];
   }

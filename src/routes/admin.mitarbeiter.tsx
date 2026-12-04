@@ -136,12 +136,19 @@ function AdminMitarbeiterPage() {
   const mailKey = useMemo(() => {
     const p = rows.map((r) => r.profileId).filter(Boolean).slice(0, 500);
     const a = rows.map((r) => r.appId).filter(Boolean).slice(0, 500) as string[];
-    return JSON.stringify([p, a]);
+    const e: Record<string, string> = {};
+    for (const r of rows.slice(0, 500)) {
+      if (r.email) {
+        if (r.profileId) e[r.profileId] = r.email;
+        if (r.appId) e[r.appId] = r.email;
+      }
+    }
+    return JSON.stringify([p, a, e]);
   }, [rows]);
   useEffect(() => {
-    const [profileIds, applicationIds] = JSON.parse(mailKey) as [string[], string[]];
+    const [profileIds, applicationIds, emailsById] = JSON.parse(mailKey) as [string[], string[], Record<string, string>];
     if (!profileIds.length && !applicationIds.length) return;
-    loadMailStatuses({ data: { profileIds, applicationIds } }).then((r) => setMailById(r.latest)).catch(() => {});
+    loadMailStatuses({ data: { profileIds, applicationIds, emailsById } }).then((r) => setMailById(r.latest)).catch(() => {});
   }, [mailKey]);
 
   const filtered = useMemo(() => {

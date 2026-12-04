@@ -1,4 +1,4 @@
-import { berlinStartOfDay, matchMailsToPeople, type MailPerson } from "@/lib/lead-mailing";
+import { berlinStartOfDay, mailAddressVariants, matchMailsToPeople, type MailPerson } from "@/lib/lead-mailing";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -579,6 +579,7 @@ export const getMailStatuses = createServerFn({ method: "POST" })
   .inputValidator((i: unknown) => z.object({
     applicationIds: z.array(z.string().uuid()).max(500).default([]),
     profileIds: z.array(z.string().uuid()).max(500).default([]),
+    emailsById: z.record(z.string(), z.string()).optional(),
     full: z.boolean().default(false),
   }).parse(i ?? {}))
   .handler(async ({ data, context }) => {
@@ -587,37 +588,57 @@ export const getMailStatuses = createServerFn({ method: "POST" })
     const db = supabaseAdmin as any;
     const cols = "id, application_id, profile_id, peer_email, subject, created_at, delivered_at, opened_at, open_count, bounced_at";
     const chunks = <T,>(arr: T[]) => { const out: T[][] = []; for (let i = 0; i < arr.length; i += 100) out.push(arr.slice(i, i + 100)); return out; };
-    // Personen-Verknüpfung: Bewerbung <-> Mitarbeiterprofil, plus E-Mail-Adressen der Bewerbungen.
+    // Personen-Verknüpfung: Bewerbung <-> Mitarbeiterprofil (über application_id und user_id), plus alle bekannten E-Mail-Adressen.
     const apps: any[] = []; const profs: any[] = [];
     for (const c of chunks(data.applicationIds)) {
       const [{ data: a }, { data: p }] = await Promise.all([
         db.from("applications").select("id, email, user_id").in("id", c),
-        db.from("profiles").select("id, application_id").in("application_id", c),
+        db.from("profiles").select("id, user_id, email, application_id").in("application_id", c),
       ]);
       apps.push(...(a ?? [])); profs.push(...(p ?? []));
     }
     for (const c of chunks(data.profileIds)) {
-      const [{ data: p }, { data: a }] = await Promise.all([
-        db.from("profiles").select("id, application_id").in("id", c),
-        db.from("applications").select("id, email, user_id").in("user_id", c),
-      ]);
-      profs.push(...(p ?? [])); apps.push(...(a ?? []));
+      const { data: p } = await db.from("profiles").select("id, user_id, email, application_id").in("id", c);
+      profs.push(...(p ?? []));
+    }
+    const extraUserIds = [...new Set(profs.map((p) => p.user_id).filter(Boolean))] as string[];
+    for (const c of chunks(extraUserIds)) {
+      const { data: a } = await db.from("applications").select("id, email, user_id").in("user_id", c);
+      for (const row of a ?? []) if (!apps.some((x) => x.id === row.id)) apps.push(row);
     }
     const extraAppIds = profs.map((p) => p.application_id).filter((id) => id && !apps.some((a) => a.id === id));
     for (const c of chunks([...new Set(extraAppIds)] as string[])) {
       const { data: a } = await db.from("applications").select("id, email, user_id").in("id", c);
       apps.push(...(a ?? []));
     }
+    const appUserIds = [...new Set(apps.map((a) => a.user_id).filter(Boolean))] as string[];
+    const missingProfUserIds = appUserIds.filter((uid) => !profs.some((p) => p.user_id === uid));
+    for (const c of chunks(missingProfUserIds)) {
+      const { data: p } = await db.from("profiles").select("id, user_id, email, application_id").in("user_id", c);
+      for (const row of p ?? []) if (!profs.some((x) => x.id === row.id)) profs.push(row);
+    }
     const people: MailPerson[] = [];
-    const personFor = (appIds: string[], profIds: string[]) => {
+    const personFor = (primaryId: string, appIds: string[], profIds: string[]) => {
       const ids = new Set<string>([...appIds, ...profIds]);
-      for (const p of profs) if (ids.has(p.id) || (p.application_id && ids.has(p.application_id))) { ids.add(p.id); if (p.application_id) ids.add(p.application_id); }
-      for (const a of apps) if (ids.has(a.id) || (a.user_id && ids.has(a.user_id))) { ids.add(a.id); if (a.user_id) ids.add(a.user_id); }
-      const emails = apps.filter((a) => ids.has(a.id) && a.email).map((a) => String(a.email).toLowerCase());
+      const userIds = new Set<string>();
+      for (let pass = 0; pass < 2; pass++) {
+        for (const p of profs) if (ids.has(p.id) || (p.application_id && ids.has(p.application_id)) || (p.user_id && userIds.has(p.user_id))) {
+          ids.add(p.id); if (p.application_id) ids.add(p.application_id); if (p.user_id) userIds.add(p.user_id);
+        }
+        for (const a of apps) if (ids.has(a.id) || (a.user_id && userIds.has(a.user_id))) {
+          ids.add(a.id); if (a.user_id) userIds.add(a.user_id);
+        }
+      }
+      const rawEmails = [
+        ...apps.filter((a) => ids.has(a.id) && a.email).map((a) => String(a.email)),
+        ...profs.filter((p) => ids.has(p.id) && p.email).map((p) => String(p.email)),
+        ...(data.emailsById?.[primaryId] ? [data.emailsById[primaryId]!] : []),
+      ];
+      const emails = [...new Set(rawEmails.flatMap((e) => mailAddressVariants(e)).filter(Boolean))];
       return { ids: [...ids], emails };
     };
-    for (const id of data.applicationIds) people.push({ id, ...personFor([id], []) });
-    for (const id of data.profileIds) people.push({ id, ...personFor([], [id]) });
+    for (const id of data.applicationIds) people.push({ id, ...personFor(id, [id], []) });
+    for (const id of data.profileIds) people.push({ id, ...personFor(id, [], [id]) });
     const allIds = [...new Set(people.flatMap((p) => p.ids))];
     const allEmails = [...new Set(people.flatMap((p) => p.emails))];
     const rows: any[] = []; const seenRow = new Set<string>();
