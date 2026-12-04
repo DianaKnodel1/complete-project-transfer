@@ -6,12 +6,29 @@
 - Nur ca. 5 von 20 Firmen haben einen eigenen Mail-Absender. Für die anderen kann das Portal nicht zuverlässig mailen.
 - Den Fortschritt siehst du schon in den Bewerbungen bzw. bei den Mitarbeitern. Dafür kommt nichts Neues dazu.
 
-## Schritt 1 – Gesamtauftritt seriöser machen
-Wo es hakt, ist klar: Nach Mail, Call und Registrierung brechen viele das Onboarding mit Vertrag und Ausweis ab oder fangen es gar nicht an. Deshalb überarbeiten wir alles, was der Mitarbeiter nach der Registrierung sieht, damit es vertrauenswürdig wirkt:
-- einheitliches Firmenbild mit Logo, Firmenname und Farben der jeweiligen Firma
-- sauberer, fehlerfreier Text in der Sie-Form ohne Ausrufezeichen-Ton
-- echter Ansprechpartner mit Name und Foto aus der Firmeneinstellung
-- Impressum und Datenschutz jederzeit sichtbar
+## Jetzt bauen: Schritte 1, 2, 3, 4 und 8
+Die Schritte 5, 6, 7 und 9 besprechen wir danach und bauen sie noch nicht.
+
+## Schritt 1 – Seriöser Auftritt und Vollständigkeits-To-Do (wichtigster Schritt)
+Alles, was der Mitarbeiter nach der Registrierung sieht, wirkt einheitlich und seriös: Logo, Farben, Sie-Form, echter Ansprechpartner, Impressum und Datenschutz sichtbar.
+
+Damit nie ein unvollständiger oder falscher Vertrag beim Mitarbeiter ankommt, bekommst du eine To-Do-Liste im Admin-Bereich mit Zähler im Menü. Ein Klick auf einen Eintrag führt direkt zur richtigen Stelle.
+
+Pro Firma:
+- Firmen-Unterschrift fehlt, d. h. die Unterschrift des Arbeitgebers fehlt im Vertrag
+- Handelsregister-Nummer bzw. Registergericht fehlt
+- Handelsregister, Adresse, Geschäftsführer oder Telefon stimmen nicht mit dem Impressum der Webseite aus dem Landing-Generator überein
+- Ansprechpartner steht noch auf dem Platzhalter „Teamleiter“ oder hat kein Foto
+- Vertragsvorlage für eine Vertragsart fehlt
+
+Pro Mitarbeiter:
+- dem Mitarbeiter wurde eine alte Vertragsversion angezeigt bzw. erzeugt und er hat noch nicht unterschrieben. Dazu gibt es den Knopf „Vertrag neu erzeugen“, damit er sofort die aktuelle Version sieht.
+- im Vertrag fehlt die Arbeitgeber-Unterschrift oder ein Platzhalter blieb leer, z. B. „{firma_hrb}“
+
+Zusätzlich wird ein Vertrag mit fehlenden Pflichtangaben dem Mitarbeiter gar nicht erst angezeigt. Er sieht stattdessen „Ihr Vertrag wird gerade vorbereitet, Sie erhalten eine Nachricht“, und bei dir erscheint der Punkt in der To-Do-Liste.
+
+Zu „überall einheitlich“: Die Firmendaten pflegst du einmal pro Firma. Vertrag, Onboarding, Mails und Impressum nutzen genau diese Daten. Weichen die Angaben der Landing-Seite ab, zeigt die To-Do-Liste das an. Es wird nichts automatisch überschrieben.
+
 ## Schritt 2 – Persönliche Begrüßung im Chat
 Beispiel:
 ```text
@@ -85,7 +102,7 @@ Du hast recht: Eine Erinnerung im Chat sieht nur, wer sich einloggt. Deshalb ste
 - Der Chat-Knopf zeigt einen roten Zähler, und im Browser-Tab steht „(1) Neue Nachricht“.
 - Beim ersten Login kommt die Frage „Benachrichtigungen erlauben?“. Wer zustimmt, bekommt neue Nachrichten danach auch aufs Handy bzw. in den Browser, selbst wenn das Portal geschlossen ist.
 
-## Schritt 5 – Nachfassen außerhalb des Portals, nur wo es sinnvoll ist
+## Schritt 5 (später besprechen) – Nachfassen außerhalb des Portals, nur wo es sinnvoll ist
 Wer sich nicht mehr einloggt, ist nur außerhalb des Portals erreichbar:
 - Handy- bzw. Browser-Benachrichtigung für alle, die sie erlaubt haben. Das geht auch ohne Mail-Absender.
 - Eine kurze Mail nach 24 Stunden und nach 3 Tagen, aber nur bei Firmen mit eigenem Absender. Es wird nie über eine fremde Firma gemailt.
@@ -93,28 +110,26 @@ Wer sich nicht mehr einloggt, ist nur außerhalb des Portals erreichbar:
 - Die Erinnerungen stoppen sofort, sobald der Schritt erledigt ist. Höchstens eine pro Tag, und jede Firma lässt sich an- oder abschalten.
 - Kein Direktlink: Die Mail verlinkt die normale Login-Seite, und nach dem Login geht es direkt zum offenen Schritt.
 
-## Schritt 6 – Echte Mitarbeiterstimmen
+## Schritt 6 (später besprechen) – Echte Mitarbeiterstimmen
 - Nach dem ersten erledigten Auftrag fragt das Portal einmalig: „Wie war Ihr Start? Dürfen wir Ihr Feedback zeigen?“, mit Sternen, zwei Sätzen und einem Häkchen für das Einverständnis.
 - Du siehst die Antworten im Firmenbereich und entscheidest, welche gezeigt werden. Die KI darf Rechtschreibung glätten und kürzen, aber nichts erfinden.
 - Gezeigt werden zwei oder drei Stimmen auf der Onboarding-Seite, mit Vorname, Initiale, Tätigkeit und Monat.
 - Komplett von der KI erzeugte Stimmen bauen wir nicht ein. Das wären erfundene Bewertungen, nach UWG abmahnfähig. Fliegt es auf, zerstört es genau das Vertrauen, das wir aufbauen wollen.
 
-## Schritt 7 – Video „So läuft die Zusammenarbeit ab“
+## Schritt 7 (später besprechen) – Video „So läuft die Zusammenarbeit ab“
 - Möglichkeit A, am glaubwürdigsten: Luisa nimmt 30 Sekunden mit dem Handy auf, und du lädst das Video im Firmenbereich hoch.
 - Möglichkeit B, mit KI: Ein KI-Avatar-Video mit Luisas Gesicht und Stimme geht nur, wenn Luisa eine echte Person ist und schriftlich zustimmt. Ein klarer Hinweis „KI-unterstützt erstellt“ ist dann Pflicht (EU-KI-Verordnung).
 - Möglichkeit C, ohne Person: ein erklärendes Animationsvideo mit Sprecherstimme. Das ist unproblematisch.
 - Ist „Luisa Welken“ keine echte Person, sollte ein Video nicht so tun, als sei sie es. Dann ist C der richtige Weg.
 - Im Portal zeigen wir das Video oben auf der Onboarding-Seite und in der Begrüßung („Video ansehen, 30 Sek.“), pro Firma.
 
-## Schritt 8 – FAQ ausbauen statt neuer Seite
-Ja, „So arbeiten wir“ ist im Grunde die FAQ. Es gibt sie schon im Onboarding und auf dem Dashboard. Wir erweitern sie um die wichtigsten Sorgen und stellen einen kurzen Ablauf in drei Schritten darüber:
-- Wann geht es los, und wann kommt das erste Geld?
-- Entstehen mir Kosten?
-- Warum brauchen Sie meinen Ausweis?
-- Kann ich wieder kündigen?
-- Was passiert mit meinen Daten?
+## Schritt 8 – FAQ, durch dich bearbeitbar
+- Ich lege eine vollständige Start-FAQ vor: Ablauf in drei Schritten, Start, erstes Geld, keine Kosten, Ausweis, Kündigung, Datenschutz.
+- Im Admin-Bereich kannst du Fragen hinzufügen, bearbeiten, löschen und sortieren, für alle Firmen oder für eine einzelne. Platzhalter wie {firma} sind möglich.
+- Die Mitarbeiter sehen sie im Onboarding und auf dem Dashboard.
 
-## Schritt 9 – Die 7 Tage bis zum Start überbrücken
+## Schritt 9 – Die 7 Tage bis zum Start überbrücken (später besprechen)
+Offene Frage: Sollen Mitarbeiter schon vor dem Start Termine buchen können? Meine Einschätzung: ja, ab der Freigabe, aber nur für Termine ab dem Startdatum. So haben sie sofort etwas Festes im Kalender, und die Startregel bleibt bestehen.
 Das Startdatum bleibt 7 Tage nach der Freigabe. Damit die Leute in dieser Zeit nicht abspringen, gibt es:
 - direkt bei der Freigabe eine Nachricht von Luisa: „Sie sind freigeschaltet! Ihr Start ist am Mo, 14.12. Bis dahin: …“
 - auf dem Dashboard einen Countdown „Noch 5 Tage bis zu Ihrem Start“ mit einer kleinen Vorbereitungs-Checkliste (FAQ lesen, Video ansehen, Benachrichtigungen erlauben)
@@ -139,5 +154,8 @@ Das Startdatum bleibt 7 Tage nach der Freigabe. Damit die Leute in dieser Zeit n
 - Stimmen: Tabelle `employee_feedback` (Sterne, Text, consent, approved, tenant_id), Abfrage nach dem ersten erledigten Auftrag, Freigabe im Firmenbereich.
 - Video: privates Storage-Feld `tenants.intro_video_path` (signierte URL), optional mit dem Hinweis „KI-unterstützt“.
 - Startphase: Freigabe-Systemnachricht mit employment_start_date, Countdown auf dem Dashboard, Erinnerung am Vortag über den Reminder-Cron. `OnboardingFAQ.tsx` erweitern.
+- To-Do: auf `src/lib/tenant-readiness.functions.ts` aufbauen (HRB/Registergericht, Telefon, Abgleich mit den Landing-Impressumsdaten, Leader-Foto) und um Prüfungen pro Vertrag ergänzen (Template-Version ≠ aktuell und unsigniert, fehlende Firmen-Unterschrift, unersetzte {platzhalter}). Neue Admin-Route `/admin/todo` mit Zähler in der GlassSidebar. „Vertrag neu erzeugen“ ersetzt nur unsignierte Verträge. Eine Sperre im Mitarbeiter-Onboarding verhindert, dass unvollständige Verträge angezeigt werden.
+- FAQ: Tabelle `onboarding_faqs` (tenant_id nullable, question, answer, sort_order) mit Seed der Standardfragen. `OnboardingFAQ.tsx` lädt aus der Tabelle, Admin-Editor mit Reihenfolge.
+- Tests (neu): Vertrag mit Platzhalter, fehlender Unterschrift oder alter Version wird als To-Do erkannt und nicht angezeigt.
 - Tests: Zeitpunkte (24 h, 3 Tage, 7 Tage), Stopp bei erledigt oder gesperrt, nie doppelt, Mail nur mit Absender, Platzhalter.
 - Alles ist additiv, es werden keine Daten gelöscht.
