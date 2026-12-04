@@ -22,6 +22,7 @@ import { Route as TtsTestRouteImport } from './routes/tts-test'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as EmployeeAppointmentsRouteImport } from './routes/_employee/appointments'
 import { Route as EmployeeChatRouteImport } from './routes/_employee/chat'
+import { Route as EmployeeCompleteProfileRouteImport } from './routes/_employee/complete-profile'
 import { Route as EmployeeContractRouteImport } from './routes/_employee/contract'
 import { Route as EmployeeDashboardRouteImport } from './routes/_employee/dashboard'
 import { Route as EmployeeDocumentsRouteImport } from './routes/_employee/documents'
@@ -168,6 +169,11 @@ const EmployeeAppointmentsRoute = EmployeeAppointmentsRouteImport.update({
 const EmployeeChatRoute = EmployeeChatRouteImport.update({
   id: '/chat',
   path: '/chat',
+  getParentRoute: () => EmployeeRoute,
+} as any)
+const EmployeeCompleteProfileRoute = EmployeeCompleteProfileRouteImport.update({
+  id: '/complete-profile',
+  path: '/complete-profile',
   getParentRoute: () => EmployeeRoute,
 } as any)
 const EmployeeContractRoute = EmployeeContractRouteImport.update({
@@ -614,6 +620,7 @@ export interface FileRoutesByFullPath {
   '/unsubscribe': typeof UnsubscribeRoute
   '/appointments': typeof EmployeeAppointmentsRoute
   '/chat': typeof EmployeeChatRoute
+  '/complete-profile': typeof EmployeeCompleteProfileRoute
   '/contract': typeof EmployeeContractRoute
   '/dashboard': typeof EmployeeDashboardRoute
   '/documents': typeof EmployeeDocumentsRoute
@@ -710,6 +717,7 @@ export interface FileRoutesByTo {
   '/unsubscribe': typeof UnsubscribeRoute
   '/appointments': typeof EmployeeAppointmentsRoute
   '/chat': typeof EmployeeChatRoute
+  '/complete-profile': typeof EmployeeCompleteProfileRoute
   '/contract': typeof EmployeeContractRoute
   '/dashboard': typeof EmployeeDashboardRoute
   '/documents': typeof EmployeeDocumentsRoute
@@ -809,6 +817,7 @@ export interface FileRoutesById {
   '/unsubscribe': typeof UnsubscribeRoute
   '/_employee/appointments': typeof EmployeeAppointmentsRoute
   '/_employee/chat': typeof EmployeeChatRoute
+  '/_employee/complete-profile': typeof EmployeeCompleteProfileRoute
   '/_employee/contract': typeof EmployeeContractRoute
   '/_employee/dashboard': typeof EmployeeDashboardRoute
   '/_employee/documents': typeof EmployeeDocumentsRoute
@@ -908,6 +917,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/appointments'
     | '/chat'
+    | '/complete-profile'
     | '/contract'
     | '/dashboard'
     | '/documents'
@@ -1004,6 +1014,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/appointments'
     | '/chat'
+    | '/complete-profile'
     | '/contract'
     | '/dashboard'
     | '/documents'
@@ -1102,6 +1113,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/_employee/appointments'
     | '/_employee/chat'
+    | '/_employee/complete-profile'
     | '/_employee/contract'
     | '/_employee/dashboard'
     | '/_employee/documents'
@@ -1324,6 +1336,13 @@ declare module '@tanstack/react-router' {
       path: '/chat'
       fullPath: '/chat'
       preLoaderRoute: typeof EmployeeChatRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/_employee/complete-profile': {
+      id: '/_employee/complete-profile'
+      path: '/complete-profile'
+      fullPath: '/complete-profile'
+      preLoaderRoute: typeof EmployeeCompleteProfileRouteImport
       parentRoute: typeof EmployeeRoute
     }
     '/_employee/contract': {
@@ -1925,6 +1944,7 @@ const EmployeeTasksRouteWithChildren = EmployeeTasksRoute._addFileChildren(
 interface EmployeeRouteChildren {
   EmployeeAppointmentsRoute: typeof EmployeeAppointmentsRoute
   EmployeeChatRoute: typeof EmployeeChatRoute
+  EmployeeCompleteProfileRoute: typeof EmployeeCompleteProfileRoute
   EmployeeContractRoute: typeof EmployeeContractRoute
   EmployeeDashboardRoute: typeof EmployeeDashboardRoute
   EmployeeDocumentsRoute: typeof EmployeeDocumentsRoute
@@ -1942,6 +1962,7 @@ interface EmployeeRouteChildren {
 const EmployeeRouteChildren: EmployeeRouteChildren = {
   EmployeeAppointmentsRoute: EmployeeAppointmentsRoute,
   EmployeeChatRoute: EmployeeChatRoute,
+  EmployeeCompleteProfileRoute: EmployeeCompleteProfileRoute,
   EmployeeContractRoute: EmployeeContractRoute,
   EmployeeDashboardRoute: EmployeeDashboardRoute,
   EmployeeDocumentsRoute: EmployeeDocumentsRoute,
