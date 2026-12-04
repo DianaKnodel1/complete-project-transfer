@@ -1,20 +1,22 @@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, UserPlus, LifeBuoy, Mail } from "lucide-react";
+import { ArrowRight, UserPlus, LifeBuoy, Mail, Lock } from "lucide-react";
 import { useTenant } from "@/contexts/TenantContext";
 
 interface Props {
   firstName: string;
   lastName: string;
   email: string;
+  password: string;
   setFirstName: (v: string) => void;
   setLastName: (v: string) => void;
   setEmail: (v: string) => void;
+  setPassword: (v: string) => void;
   onNext: () => void;
   loading: boolean;
 }
 
-export default function StepAccount({ firstName, lastName, email, setFirstName, setLastName, setEmail, onNext, loading }: Props) {
+export default function StepAccount({ firstName, lastName, email, password, setFirstName, setLastName, setEmail, setPassword, onNext, loading }: Props) {
   const { tenant } = useTenant();
   const supportEmail = tenant?.company_email || null;
   return (
@@ -25,7 +27,7 @@ export default function StepAccount({ firstName, lastName, email, setFirstName, 
         </div>
         <h1 className="text-2xl font-heading font-bold text-foreground">Willkommen im Team!</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Noch rund 2 Minuten bis zum Start – Ihre Angaben sind bereits vorausgefüllt.
+          In 30 Sekunden startklar – alle weiteren Angaben ergänzen Sie in Ruhe im Portal.
         </p>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -42,11 +44,20 @@ export default function StepAccount({ firstName, lastName, email, setFirstName, 
         <label className="text-sm font-medium text-foreground">E-Mail *</label>
         <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="max@beispiel.de" className="h-11" />
       </div>
-      <p className="text-xs text-muted-foreground text-center">
-        Ein Passwort legen Sie ganz am Ende fest – jetzt geht es erst einmal ohne weiter.
-      </p>
+      <div className="space-y-1.5">
+        <label className="text-sm font-medium text-foreground flex items-center gap-1.5">
+          <Lock className="h-3.5 w-3.5" /> Passwort *
+        </label>
+        <Input
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Mindestens 6 Zeichen"
+          className="h-11"
+        />
+      </div>
       <Button onClick={onNext} disabled={loading} className="w-full h-12 text-base font-semibold gap-2">
-        {loading ? "Bitte warten…" : "Los geht's"}
+        {loading ? "Konto wird erstellt…" : "Konto anlegen & weiter"}
         {!loading && <ArrowRight className="h-4 w-4" />}
       </Button>
 

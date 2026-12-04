@@ -291,7 +291,127 @@ function RegisterPage() {
       toast({ title: "Ungültige E-Mail", description: "Bitte gib eine gültige E-Mail-Adresse ein.", variant: "destructive" });
       return;
     }
-    setStep(1);
+    if (password.length < 6) {
+      toast({ title: "Passwort zu kurz", description: "Bitte mindestens 6 Zeichen wählen.", variant: "destructive" });
+      return;
+    }
+    if (!tenantId) {
+      toast({ title: "Fehler", description: "Firma konnte nicht ermittelt werden. Bitte lade die Seite neu.", variant: "destructive" });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const fullName = `${firstName.trim()} ${lastName.trim()}`;
+      try {
+        const blockCheck: any = await checkEmailBlocked({ data: { email: trimmedEmail } });
+        if (blockCheck?.blocked) {
+          toast({ title: "Registrierung fehlgeschlagen", description: "E-Mail oder Passwort ist falsch.", variant: "destructive" });
+          return;
+        }
+      } catch {
+        /* Prüfung nicht erreichbar – Registrierung läuft normal weiter */
+      }
+
+      const { data: fnData, error: fnErr } = await supabase.functions.invoke("send-signup-confirmation", {
+        body: {
+          email: trimmedEmail,
+          password,
+          tenant_id: tenantId,
+          full_name: fullName,
+          redirect_to: `${window.location.origin}/auth/confirmed`,
+        },
+      });
+
+      if (fnErr || (fnData as any)?.error) {
+        let msg: string = (fnData as any)?.error ?? fnErr?.message ?? "Unbekannter Fehler";
+        let status = 0;
+        try {
+          const ctx = (fnErr as any)?.context;
+          const resp = (ctx && typeof ctx.clone === "function" ? ctx : ctx?.response) as Response | undefined;
+          if (resp && typeof resp.clone === "function") {
+            status = resp.status;
+            const body = await resp.clone().json().catch(() => null);
+            if (body?.error) msg = body.error;
+          }
+        } catch {}
+        if (status === 409) {
+          toast({ title: "Sie haben bereits ein Konto", description: "Bitte melden Sie sich mit Ihrer E-Mail und Ihrem Passwort an.", variant: "destructive" });
+          setTimeout(() => { window.location.href = "/login"; }, 2500);
+          return;
+        }
+        toast({ title: "Registrierung fehlgeschlagen", description: translateAuthError(msg), variant: "destructive" });
+        return;
+      }
+
+      const newUserId = (fnData as any)?.user_id;
+      if (!newUserId) {
+        toast({ title: "Fehler", description: "Account konnte nicht erstellt werden.", variant: "destructive" });
+        return;
+      }
+      setUserId(newUserId);
+      ss.setItem(STORAGE_EMAIL, trimmedEmail);
+
+      const autoConfirmed = (fnData as any)?.auto_confirmed === true;
+      if (autoConfirmed) {
+        let signedIn = false;
+        for (let i = 0; i < 3 && !signedIn; i++) {
+          const { error: sErr } = await supabase.auth.signInWithPassword({ email: trimmedEmail, password });
+          if (!sErr) signedIn = true;
+          else await new Promise((r) => setTimeout(r, 800));
+        }
+        if (!signedIn) {
+          toast({ title: "Konto angelegt", description: "Bitte melde dich jetzt mit deiner E-Mail und deinem Passwort an." });
+          resetWizard();
+          setTimeout(() => { window.location.href = `/login?email=${encodeURIComponent(trimmedEmail)}`; }, 1500);
+          return;
+        }
+      }
+
+      let invTenantId = tenantId;
+      let invApplicationId: string | null = null;
+      if (token) {
+        const { data: invRows } = await (supabase.rpc as any)("validate_invitation_token", { _token: token });
+        const inv = Array.isArray(invRows) ? invRows[0] : invRows;
+        if (inv) {
+          await (supabase.rpc as any)("consume_invitation_token", { _token: token });
+          if (inv.tenant_id) invTenantId = inv.tenant_id;
+          if (inv.application_id) invApplicationId = inv.application_id;
+        }
+      }
+
+      const profileUpdates: any = {
+        full_name: fullName,
+        tenant_id: invTenantId,
+        onboarding_status: "in_bearbeitung",
+      };
+      if (phone.trim()) profileUpdates.phone = phone.trim();
+      if (invApplicationId) profileUpdates.application_id = invApplicationId;
+
+      let { error: profErr } = await supabase.from("profiles").update(profileUpdates).eq("user_id", newUserId);
+      if (profErr) {
+        await new Promise((r) => setTimeout(r, 1000));
+        ({ error: profErr } = await supabase.from("profiles").update(profileUpdates).eq("user_id", newUserId));
+      }
+      if (profErr) console.warn("profile update failed", profErr.message);
+
+      try {
+        ls.setItem(`pending_profile_updates:${newUserId}`, JSON.stringify(profileUpdates));
+      } catch {}
+
+      ls.removeItem(STORAGE_DRAFT);
+      if (autoConfirmed) {
+        ls.removeItem(`pending_profile_updates:${newUserId}`);
+        resetWizard();
+        navigate("/complete-profile");
+        return;
+      }
+      setStep(99);
+    } catch (err: any) {
+      toast({ title: "Fehler", description: err.message ?? "Unbekannter Fehler", variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSavePersonal = async () => {
@@ -574,19 +694,12 @@ function RegisterPage() {
       <Card className={t.wizardCard}>
         <CardContent className="pt-8 pb-8 px-8">
 
-          {step > 0 && step < 4 && (
-            <div className="mb-4 rounded-lg border border-primary/30 bg-primary/5 px-4 py-2.5 text-xs text-foreground">
-              Weiter, wo Sie aufgehört haben – Ihre bisherigen Angaben sind gespeichert (Schritt {step + 1} von 4).
-            </div>
-          )}
-
-          <WizardProgress step={step} />
-
-
           {step === 0 && (
             <StepAccount
               firstName={firstName} lastName={lastName} email={email}
+              password={password}
               setFirstName={setFirstName} setLastName={setLastName} setEmail={setEmail}
+              setPassword={setPassword}
               onNext={handleNextFromAccount} loading={loading}
             />
           )}

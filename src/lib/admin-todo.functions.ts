@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { evaluateContractReadiness, type ContractReadinessResult } from "./onboarding-checks";
+import { evaluateContractReadiness, isProfileCompleteForContract, type ContractReadinessResult } from "./onboarding-checks";
 
 export interface AdminTodoItem {
   id: string;
@@ -36,24 +36,28 @@ export const getAdminTodos = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
 
-    const [tenantsRes, templatesRes, landingRes, profilesRes, contractsRes] = await Promise.all([
+    const [tenantsRes, templatesRes, landingRes, profilesRes, contractsRes, mailSettingsRes] = await Promise.all([
       db
         .from("tenants")
         .select(
-          "id, name, company_address, company_city, company_ceo_name, company_signature_url, company_register_court, company_register_number, company_phone, team_leader_name, team_leader_avatar_url, allowed_employment_types",
+          "id, name, logo_url, company_address, company_city, company_ceo_name, company_signature_url, company_register_court, company_register_number, company_phone, team_leader_name, team_leader_avatar_url, allowed_employment_types",
         )
         .order("name"),
       db.from("contract_templates").select("id, tenant_id, employment_type, updated_at"),
       db.from("landing_pages").select("id, tenant_id, company_name, impressum_data, updated_at").limit(200),
       db
         .from("profiles")
-        .select("user_id, full_name, tenant_id, employment_type, contract_signed_at, contract_opened_at, status")
+        .select("user_id, full_name, tenant_id, birth_date, street, zip_code, city, employment_type, employment_start_date, contract_signed_at, contract_opened_at, status")
         .neq("status", "deaktiviert")
         .limit(500),
       db
         .from("employee_contracts")
         .select("id, user_id, tenant_id, generated_content, company_signature_url, signed_at, contract_opened_at, updated_at")
         .limit(500),
+      db
+        .from("lead_mail_settings")
+        .select("tenant_id, is_active, sender_email")
+        .limit(200),
     ]);
 
     const tenants: any[] = tenantsRes.data ?? [];
@@ -61,9 +65,11 @@ export const getAdminTodos = createServerFn({ method: "GET" })
     const landings: any[] = landingRes.data ?? [];
     const profiles: any[] = profilesRes.data ?? [];
     const contracts: any[] = contractsRes.data ?? [];
+    const mailSettings: any[] = mailSettingsRes.data ?? [];
 
     const tenantById = new Map<string, any>(tenants.map((t) => [t.id, t]));
     const contractByUser = new Map<string, any>(contracts.map((c) => [c.user_id, c]));
+    const mailByTenant = new Map<string, any>(mailSettings.map((m) => [m.tenant_id, m]));
     const items: AdminTodoItem[] = [];
 
     // 1) Firmen-Prüfungen
@@ -127,6 +133,33 @@ export const getAdminTodos = createServerFn({ method: "GET" })
         });
       }
 
+      if (!t.logo_url?.trim()) {
+        items.push({
+          id: `tenant-logo-${t.id}`,
+          scope: "tenant",
+          severity: "warn",
+          title: `${t.name}: Firmenlogo fehlt`,
+          detail: "Ohne Logo wirken Portal und E-Mails weniger einheitlich.",
+          href: "/admin/tenants",
+          tenantId: t.id,
+          tenantName: t.name,
+        });
+      }
+
+      const ms = mailByTenant.get(t.id);
+      if (!ms?.is_active || !ms?.sender_email?.trim()) {
+        items.push({
+          id: `tenant-sender-${t.id}`,
+          scope: "tenant",
+          severity: "warn",
+          title: `${t.name}: Kein eigener E-Mail-Absender aktiv`,
+          detail: "Schreibt bis dahin über den Sammel-Absender mit eigener Signatur.",
+          href: "/admin/lead-mailing",
+          tenantId: t.id,
+          tenantName: t.name,
+        });
+      }
+
       const myTemplates = templates.filter((tpl) => tpl.tenant_id === t.id);
       const missingTypes = allowed.filter((a) => !myTemplates.some((tpl) => tpl.employment_type === a));
       if (missingTypes.length > 0) {
@@ -175,6 +208,23 @@ export const getAdminTodos = createServerFn({ method: "GET" })
     for (const p of profiles) {
       if (p.contract_signed_at) continue;
       const t = p.tenant_id ? tenantById.get(p.tenant_id) : null;
+
+      if (!isProfileCompleteForContract(p)) {
+        items.push({
+          id: `emp-incomplete-${p.user_id}`,
+          scope: "employee",
+          severity: "warn",
+          title: `${p.full_name || "Mitarbeiter"}: Konto angelegt, Daten fehlen`,
+          detail: "Registriert, aber persönliche Angaben für den Vertrag noch nicht ausgefüllt.",
+          href: `/admin/personen/${p.user_id}`,
+          tenantId: p.tenant_id,
+          tenantName: t?.name ?? null,
+          userId: p.user_id,
+          employeeName: p.full_name || "Mitarbeiter",
+        });
+        continue;
+      }
+
       const c = contractByUser.get(p.user_id);
       const matchingTpl = templates.find(
         (tpl) => tpl.tenant_id === p.tenant_id && tpl.employment_type === (p.employment_type || "minijob"),

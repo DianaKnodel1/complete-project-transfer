@@ -2,11 +2,26 @@ import { describe, it, expect } from "vitest";
 import {
   evaluateContractReadiness,
   findUnresolvedPlaceholders,
+  isProfileCompleteForContract,
   renderWelcomeChatMessage,
   renderFaqText,
 } from "@/lib/onboarding-checks";
 
 describe("onboarding-checks", () => {
+  it("erkennt unvollständige und vollständige Profile für den Vertrag", () => {
+    expect(isProfileCompleteForContract({ birth_date: null, street: "Hauptstr. 1" })).toBe(false);
+    expect(
+      isProfileCompleteForContract({
+        birth_date: "1995-04-10",
+        street: "Hauptstr. 1",
+        zip_code: "10115",
+        city: "Berlin",
+        employment_type: "minijob",
+        employment_start_date: "2026-12-15",
+      }),
+    ).toBe(true);
+  });
+
   it("erkennt unersetzte Platzhalter im Vertragstext", () => {
     expect(findUnresolvedPlaceholders("Vertrag für {{company_name}} und {firma_hrb}")).toEqual([
       "{{company_name}}",

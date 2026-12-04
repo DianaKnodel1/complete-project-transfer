@@ -35,16 +35,24 @@ export async function loadSignature(tenantId: string | null | undefined, senderE
   if (!tenantId) return { email: senderEmail ?? null };
   const db = await admin();
   const [{ data: t }, { data: s }] = await Promise.all([
-    db.from("tenants").select("name, logo_url, primary_color, domain, company_signer_name, company_signer_title, company_ceo_name").eq("id", tenantId).maybeSingle(),
+    db
+      .from("tenants")
+      .select("name, logo_url, primary_color, domain, company_signer_name, company_signer_title, company_ceo_name, company_address, company_city, company_phone, company_register_court, company_register_number, team_leader_name")
+      .eq("id", tenantId)
+      .maybeSingle(),
     db.from("lead_mail_settings").select("sender_email, sender_name, sig_name, sig_position, sig_phone, sig_website, sig_color").eq("tenant_id", tenantId).maybeSingle(),
   ]);
+  const address = [t?.company_address, t?.company_city].filter(Boolean).join(", ") || null;
+  const registerInfo = [t?.company_register_court, t?.company_register_number].filter(Boolean).join(" ") || null;
   return {
     company: t?.name ?? null,
-    name: s?.sig_name || s?.sender_name || t?.company_signer_name || t?.company_ceo_name || null,
+    name: s?.sig_name || s?.sender_name || t?.team_leader_name || t?.company_signer_name || t?.company_ceo_name || null,
     position: s?.sig_position || t?.company_signer_title || null,
-    phone: s?.sig_phone || null,
+    phone: s?.sig_phone || t?.company_phone || null,
     email: senderEmail ?? s?.sender_email ?? null,
     website: s?.sig_website || t?.domain || null,
+    address,
+    registerInfo,
     logoUrl: t?.logo_url || null,
     color: s?.sig_color || t?.primary_color || null,
   };

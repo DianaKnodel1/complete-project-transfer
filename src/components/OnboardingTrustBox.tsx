@@ -36,7 +36,7 @@ export function OnboardingTrustBox({ focus = "both" }: { focus?: "contract" | "k
             )}
             {(focus === "kyc" || focus === "both") && (
               <p>
-                <strong className="text-foreground">Ausweisprüfung:</strong> Arbeitgeber sind gesetzlich verpflichtet, die Identität vor Arbeitsbeginn zu prüfen (Sozialversicherung, Lohnsteuer, Nachweispflichten).
+                <strong className="text-foreground">Ausweisprüfung:</strong> Wir brauchen Ihren Ausweis für die gesetzliche Identitätsprüfung und Ihre Lohnabrechnung. Nur unsere Personalabteilung sieht die Dokumente – sie werden verschlüsselt gespeichert und niemals weitergegeben.
               </p>
             )}
             <p>
@@ -53,14 +53,30 @@ export function OnboardingTrustBox({ focus = "both" }: { focus?: "contract" | "k
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/60 text-xs">
-          <span className="text-muted-foreground">
-            Ihr Ansprechpartner: <strong className="text-foreground">{leader.name}</strong>
-          </span>
-          <Button asChild size="sm" variant="ghost" className="h-7 px-2 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-border/60 text-xs">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {leader.avatar_url ? (
+              <img
+                src={leader.avatar_url}
+                alt={leader.name}
+                className="h-9 w-9 rounded-full object-cover border border-border shrink-0"
+              />
+            ) : (
+              <div className="h-9 w-9 rounded-full bg-primary/15 text-primary font-semibold grid place-items-center shrink-0">
+                {(leader.name || "T").slice(0, 1).toUpperCase()}
+              </div>
+            )}
+            <div className="min-w-0">
+              <div className="font-medium text-foreground truncate">
+                {focus === "contract" ? "Fragen vor der Unterschrift?" : "Fragen zum Ablauf?"}
+              </div>
+              <div className="text-muted-foreground truncate">{leader.name} · Teamleitung</div>
+            </div>
+          </div>
+          <Button asChild size="sm" variant="outline" className="h-8 px-3 text-xs shrink-0">
             <Link to={"/chat" as any}>
-              <MessageCircle className="h-3.5 w-3.5 mr-1" />
-              Frage im Chat stellen
+              <MessageCircle className="h-3.5 w-3.5 mr-1.5" />
+              Kurz im Chat fragen
             </Link>
           </Button>
         </div>

@@ -8,6 +8,8 @@ export type MailSignature = {
   phone?: string | null;
   email?: string | null;
   website?: string | null;
+  address?: string | null;
+  registerInfo?: string | null;
   logoUrl?: string | null;
   color?: string | null;
 };
@@ -55,6 +57,8 @@ export function signatureText(sig: MailSignature): string {
     sig.phone ? `Tel. ${sig.phone}` : null,
     sig.email,
     sig.website,
+    sig.address,
+    sig.registerInfo,
   ].filter((l): l is string => !!l && !!l.trim());
   return lines.length ? `Mit freundlichen Grüßen\n\n${lines.join("\n")}` : "";
 }
@@ -70,6 +74,8 @@ export function signatureHtml(sig: MailSignature): string {
   if (sig.phone) rows.push(`<div style="font-size:13px;color:#3d362f">Tel. ${escapeHtml(sig.phone)}</div>`);
   if (sig.email) rows.push(`<div style="font-size:13px"><a href="mailto:${escapeHtml(sig.email)}" style="color:${color};text-decoration:none">${escapeHtml(sig.email)}</a></div>`);
   if (site) rows.push(`<div style="font-size:13px"><a href="${escapeHtml(site)}" style="color:${color};text-decoration:none">${escapeHtml(sig.website!.replace(/^https?:\/\//, ""))}</a></div>`);
+  const legal = [sig.address, sig.registerInfo].filter((v): v is string => !!v && !!v.trim()).map(escapeHtml).join(" · ");
+  if (legal) rows.push(`<div style="font-size:11px;color:#8a8076;margin-top:6px">${legal}</div>`);
   if (!rows.length) return "";
   const logoCell = logo
     ? `<td style="padding-right:16px;vertical-align:top"><img src="${escapeHtml(logo)}" alt="" width="56" height="56" style="display:block;width:56px;height:56px;object-fit:contain;border-radius:12px"></td>`

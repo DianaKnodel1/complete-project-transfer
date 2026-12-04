@@ -13,6 +13,31 @@ export interface ContractReadinessInput {
 
 export type ContractState = "signed" | "blocked" | "opened" | "ready";
 
+export interface ProfileCompletenessInput {
+  birth_date?: string | null;
+  birth_place?: string | null;
+  nationality?: string | null;
+  phone?: string | null;
+  street?: string | null;
+  zip_code?: string | null;
+  city?: string | null;
+  employment_type?: string | null;
+  employment_start_date?: string | null;
+}
+
+/** Prüft, ob alle Pflichtangaben für den Arbeitsvertrag im Profil vorliegen. */
+export function isProfileCompleteForContract(p: ProfileCompletenessInput | null | undefined): boolean {
+  if (!p) return false;
+  return Boolean(
+    p.birth_date?.trim() &&
+      p.street?.trim() &&
+      p.zip_code?.trim() &&
+      p.city?.trim() &&
+      p.employment_type?.trim() &&
+      p.employment_start_date?.trim(),
+  );
+}
+
 export interface ContractReadinessResult {
   state: ContractState;
   /** Gründe, warum der Vertrag dem Mitarbeiter nicht angezeigt werden darf */

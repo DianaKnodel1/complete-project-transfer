@@ -521,6 +521,30 @@ function ContractPage() {
       <div className="p-6 lg:p-8 max-w-2xl mx-auto space-y-4">
         <OnboardingStepHeader step={1} reassurance="Ihr Vertrag ist fair geregelt und kann jederzeit fristgerecht gekündigt werden." />
         <h1 className="text-xl font-heading font-bold">Arbeitsvertrag unterschreiben</h1>
+        <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-border bg-muted/30 p-3.5 text-xs">
+          <div>
+            <div className="text-muted-foreground">Vergütung</div>
+            <div className="font-semibold text-foreground">{overrideSalaryStr || "Laut Vertrag"}</div>
+          </div>
+          <div>
+            <div className="text-muted-foreground">Arbeitszeit</div>
+            <div className="font-semibold text-foreground">
+              {overrideHoursStr ? `${overrideHoursStr} Std./Woche · flexibel` : "Flexibel nach Vereinbarung"}
+            </div>
+          </div>
+          <div>
+            <div className="text-muted-foreground">Startdatum</div>
+            <div className="font-semibold text-foreground">
+              {profile?.employment_start_date
+                ? dateOnlyToLocalDate(profile.employment_start_date).toLocaleDateString("de-DE")
+                : "Nach Vereinbarung"}
+            </div>
+          </div>
+          <div>
+            <div className="text-muted-foreground">Kündigungsfrist</div>
+            <div className="font-semibold text-foreground">Gesetzlich / laut Vertrag</div>
+          </div>
+        </div>
         {(() => {
           const t = (tenant as any) ?? null;
           const readiness = evaluateContractReadiness({

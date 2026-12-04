@@ -19,6 +19,8 @@ interface Props {
   /** Passwort steht bewusst am Ende — vorne wirkte es wie eine Mauer. */
   password: string;
   setPassword: (v: string) => void;
+  hidePassword?: boolean;
+  submitLabel?: string;
   onNext: () => void;
   onBack: () => void;
   loading: boolean;
@@ -31,7 +33,7 @@ const OPTIONS = [
   { value: "vollzeit", label: "Vollzeit", desc: "40 Stunden / Woche" },
 ];
 
-export default function StepEmployment({ employmentType, setEmploymentType, allowedTypes, startDate, setStartDate, password, setPassword, onNext, onBack, loading }: Props) {
+export default function StepEmployment({ employmentType, setEmploymentType, allowedTypes, startDate, setStartDate, password, setPassword, hidePassword = false, submitLabel, onNext, onBack, loading }: Props) {
   const minDate = addDays(startOfDay(new Date()), 7);
   const options = OPTIONS.filter((o) => !allowedTypes?.length || allowedTypes.includes(o.value));
 
@@ -97,24 +99,30 @@ export default function StepEmployment({ employmentType, setEmploymentType, allo
         <p className="text-[10px] text-muted-foreground">Mindestens 7 Tage in der Zukunft</p>
       </div>
 
-      <div className="space-y-1.5 pt-2 border-t">
-        <label className="text-sm font-medium text-foreground flex items-center gap-1.5">
-          <Lock className="h-3.5 w-3.5" /> Passwort für Ihren Zugang *
-        </label>
-        <Input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Mindestens 6 Zeichen"
-          className="h-11"
-        />
-        <p className="text-[11px] text-muted-foreground">
-          Damit melden Sie sich künftig im Portal an – letzter Schritt, dann sind Sie fertig.
-        </p>
-      </div>
+      {!hidePassword && (
+        <div className="space-y-1.5 pt-2 border-t">
+          <label className="text-sm font-medium text-foreground flex items-center gap-1.5">
+            <Lock className="h-3.5 w-3.5" /> Passwort für Ihren Zugang *
+          </label>
+          <Input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Mindestens 6 Zeichen"
+            className="h-11"
+          />
+          <p className="text-[11px] text-muted-foreground">
+            Damit melden Sie sich künftig im Portal an – letzter Schritt, dann sind Sie fertig.
+          </p>
+        </div>
+      )}
 
-      <Button onClick={onNext} disabled={loading || !employmentType || !startDate || password.length < 6} className="w-full h-12 text-base font-semibold gap-2">
-        {loading ? "Account wird erstellt…" : "Registrierung abschließen"}
+      <Button
+        onClick={onNext}
+        disabled={loading || !employmentType || !startDate || (!hidePassword && password.length < 6)}
+        className="w-full h-12 text-base font-semibold gap-2"
+      >
+        {loading ? "Wird gespeichert…" : submitLabel ?? "Registrierung abschließen"}
         {!loading && <ArrowRight className="h-4 w-4" />}
       </Button>
 

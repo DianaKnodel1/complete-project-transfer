@@ -23,6 +23,17 @@ describe("mail-template", () => {
     expect(renderMail({ text: "x", signature: sig, kind: "employee" }).text).not.toContain("Abmelden");
   });
 
+
+  it("includes company address and commercial register in signature", () => {
+    const { html, text } = renderMail({
+      text: "Hallo",
+      signature: { ...sig, address: "Musterstr. 1, Berlin", registerInfo: "AG Berlin HRB 12345" },
+      kind: "employee",
+    });
+    expect(html).toContain("Musterstr. 1, Berlin");
+    expect(html).toContain("AG Berlin HRB 12345");
+    expect(text).toContain("AG Berlin HRB 12345");
+  });
   it("rejects unsafe links and colors", () => {
     expect(safeUrl("javascript:alert(1)")).toBeNull();
     expect(safeUrl("muster.de")).toBe("https://muster.de/");
