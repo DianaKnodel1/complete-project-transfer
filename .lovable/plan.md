@@ -20,7 +20,7 @@
 ## 4. Arbeitsvertrag direkt aus dem Postfach
 - Im geöffneten Verlauf neuer Knopf „Arbeitsvertrag erstellen".
 - Kleines Fenster: Firma (vorausgewählt), Beschäftigungsart, Name, Anschrift, Startdatum, Stundenlohn/Gehalt – soweit bekannt automatisch aus Bewerbung/Mail vorausgefüllt.
-- Nutzt die vorhandenen Standardverträge der Firma; Vorschau, dann als PDF erzeugen und mit einem Klick als Anhang an die Antwort hängen.
+- Nutzt die vorhandenen Standardverträge der Firma. Nach der Vorschau wird der Vertrag als PDF erstellt und automatisch an die Antwort angehängt. Er geht mit, sobald du die Mail absendest, und lässt sich vorher noch entfernen.
 - Nach dem Versand wird die Unterhaltung automatisch ins Fach „Arbeitsvertrag erhalten" gelegt (abschaltbar).
 
 ## 5. KI-Antworten: so stark, menschlich und seriös wie möglich
@@ -36,8 +36,10 @@ Grundsatz: Es ist immer nur ein Vorschlag, nichts geht ohne deinen Klick raus. Q
 - **Postfach:** Knopf „Antwort entwerfen“ mit Betreffzeile und deiner Signatur. Die Anrede (Sie oder Du) richtet sich nach dem bisherigen Verlauf.
 - **Lernen:** Wenn du einen Vorschlag änderst, merkt sich die KI das weiterhin als Korrektur. Bei späteren Vorschlägen nutzt sie gezielt deine Korrekturen aus ähnlichen Fällen.
 
+- **Erinnerungen über alle Kanäle:** Die KI kennt pro Person alles aus Postfach und Chat: vorgeschlagene und vereinbarte Termine, was erklärt wurde, offene Fragen und Interesse oder Absage. Neben jeder Person führt sie eine kurze Notiz („Was wir wissen"), die sich nach jeder Nachricht selbst aktualisiert. Du kannst diese Notiz lesen und korrigieren. Dadurch reicht im Feld „Was soll rein?" zum Beispiel „Termin vorschlagen Do 14 Uhr, Tätigkeit kurz erklären".
+- **Eigene Bausteine:** Eine Liste fertiger Textbausteine, die du anlegen, umbenennen (per Doppelklick) und löschen kannst. Startvorschläge sind Terminabsprache, Nachfrage zum Interesse, Tätigkeit erklären, Vertrag zusenden und Absage. Wählst du einen Baustein aus, schreibt die KI daraus eine passende Antwort für die Person, mit Name, Terminen und Bezug auf den Verlauf. Die Bausteine funktionieren im Postfach und im Chat.
+
 ### Weitere Ideen (optional, später)
-- Fertige Antwortbausteine für häufige Fälle, zum Beispiel Gehalt, Startdatum, Auftrag erklären oder Absage. Die KI füllt sie dann passend aus.
 - Kurze Zusammenfassung über langen Verläufen („Worum geht es, was ist offen?“).
 - Warnhinweis, wenn eine Mail seit X Tagen unbeantwortet ist, verbunden mit dem Fach „Keine Antwort“.
 - Vorschlag für das passende Fach anhand des Mailinhalts.
@@ -48,11 +50,11 @@ Grundsatz: Es ist immer nur ein Vorschlag, nichts geht ohne deinen Klick raus. Q
 - Firmendokumente: nicht zwingend. Ohne Meta-Verifizierung startest du aber mit niedrigeren Limits; mit Verifizierung und genehmigtem Anzeigenamen sind es 2.000 statt 1.000 neue Gespräche. Pflicht sind ein Meta-Business-Konto, ein Anzeigename und eine Nummer.
 - Sperren: Über die offizielle API gibt es keine Sperren wegen „inoffizieller Nutzung" – aber Meta sperrt bzw. drosselt trotzdem, wenn Empfänger blockieren/melden, besonders bei Kaltakquise ohne Einwilligung. Weniger Risiko gilt nur bei Nachrichten an Leute, die zugestimmt haben.
 - Kosten: monatliche Wati-Gebühr plus Meta-Gebühren pro Gespräch.
-- Alternative: WhatsApp lässt sich auch direkt in dieses Portal einbinden (ohne Wati), mit Postfach-Anbindung – gerne als eigener späterer Schritt.
+- Alternative ohne Wati: WhatsApp direkt im Portal, als eigener späterer Schritt. Dazu wird eine WhatsApp-Business-Nummer verbunden. Nachrichten von Bewerbern erscheinen dann im Portal neben Postfach und Chat, und du antwortest von dort, mit denselben KI-Vorschlägen, Bausteinen und Fächern. Erste Nachrichten an neue Kontakte brauchen von Meta genehmigte Vorlagen. Es fallen keine Wati-Gebühren an, nur die Meta-Gebühren.
 
 ## Technische Details
 - Edit-Dialog: shadcn Dialog mit deckendem bg-card, Textarea auto-grow; Icon-Buttons ohne opacity-0.
 - Composer: auto-resize Textarea (min 5 rows, max 50vh), opake Suggestion-Leiste.
 - Neue Tabellen (additive Manual-Migration): `mail_folders (id, tenant_id, name, color, sort, created_at)` und `mail_thread_folders (peer_email, kind, folder_id, updated_at)`, RLS nur Admin, Caller per caller_can_see_mail.
 - Vertrag: Wiederverwendung der Vorlagen aus contract-templates + bestehende PDF-Erzeugung; Upload in `mail-attachments`, Referenz in lead_messages.attachments (signed URLs).
-- KI: `getAiSuggestion` serverseitig Verlauf selbst laden statt Client-slice(-8); neue Server-Funktion für Postfach-Entwurf; Interview-Fakten/Teamnotiz-Blöcke anhängen; stärkstes Gateway-Modell mit hohem Reasoning, Streaming, zweistufig (Analyse → Entwurf → Prüfung), Floskel-Blockliste im Prompt.
+- KI: `getAiSuggestion` serverseitig Verlauf selbst laden statt Client-slice(-8); neue Server-Funktion für Postfach-Entwurf; Interview-Fakten/Teamnotiz-Blöcke anhängen; stärkstes Gateway-Modell mit hohem Reasoning, Streaming, zweistufig (Analyse → Entwurf → Prüfung), Floskel-Blockliste im Prompt. Neue Tabellen `contact_memories (peer_key, summary, updated_at)` und `reply_snippets (id, tenant_id, name, body, sort)` mit GRANTs und Admin-RLS. Die Erinnerung wird nach eingehenden und ausgehenden Nachrichten serverseitig aktualisiert.
