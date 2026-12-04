@@ -46,14 +46,6 @@ Grundsatz: Es ist immer nur ein Vorschlag, nichts geht ohne deinen Klick raus. Q
 - Bereich für Instagram-/TikTok-Inhalte: Video-Ideen, Texte, Kurzvideos, Veröffentlichungsplan mit Links zu den Webseiten.
 - SuperChat nur, falls WhatsApp/Instagram schnell ohne Portal-Anbindung starten soll; sonst WhatsApp direkt im Portal.
 
-## Wati.io (Antwort, kein Umbau)
-- Wati ist ein offizieller Anbieter für die WhatsApp Business API (Meta-Partner): gemeinsames Team-Postfach, Vorlagen, Massennachrichten, Chatbots.
-- Nutzung: Konto bei Wati anlegen, Meta-Business-Konto verifizieren (Firmendokumente), eine eigene Nummer verbinden, die nicht in der normalen WhatsApp-App läuft, Anzeigename prüfen lassen, Vorlagen genehmigen lassen.
-- Firmendokumente: nicht zwingend. Ohne Meta-Verifizierung startest du aber mit niedrigeren Limits; mit Verifizierung und genehmigtem Anzeigenamen sind es 2.000 statt 1.000 neue Gespräche. Pflicht sind ein Meta-Business-Konto, ein Anzeigename und eine Nummer.
-- Sperren: Über die offizielle API gibt es keine Sperren wegen „inoffizieller Nutzung" – aber Meta sperrt bzw. drosselt trotzdem, wenn Empfänger blockieren/melden, besonders bei Kaltakquise ohne Einwilligung. Weniger Risiko gilt nur bei Nachrichten an Leute, die zugestimmt haben.
-- Kosten: monatliche Wati-Gebühr plus Meta-Gebühren pro Gespräch.
-- Alternative ohne Wati: WhatsApp direkt im Portal, als eigener späterer Schritt. Dazu wird eine WhatsApp-Business-Nummer verbunden. Nachrichten von Bewerbern erscheinen dann im Portal neben Postfach und Chat, und du antwortest von dort, mit denselben KI-Vorschlägen, Bausteinen und Fächern. Erste Nachrichten an neue Kontakte brauchen von Meta genehmigte Vorlagen. Es fallen keine Wati-Gebühren an, nur die Meta-Gebühren.
-
 ## Technische Details
 - Edit-Dialog: shadcn Dialog mit deckendem bg-card, Textarea auto-grow; Icon-Buttons ohne opacity-0.
 - Composer: auto-resize Textarea (min 5 rows, max 50vh), opake Suggestion-Leiste.
