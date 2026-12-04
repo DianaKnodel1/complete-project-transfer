@@ -16,11 +16,13 @@ Ein Auswahlfeld im Landing-Generator, jederzeit umschaltbar. Das ist nicht schwi
 E-Mail                  Calendly                    Fragen-Strecke
 Bewerbung               Bewerbung                   Bewerbung
   ↓                       ↓                           ↓
-„Vielen Dank“           Termin im Portal buchen     1 Frage pro Bildschirm
+„Vielen Dank“           Calendly-Buchung           1 Frage pro Bildschirm
 (kein Termin)             ↓                           ↓
-  ↓                     Interview                   „Passt zu uns“ + Mail „Herzlichen Glückwunsch“
-Du schreibst im         ↓                             ↓
-Postfach                Registrierung               Registrierung direkt ins Portal
+  ↓                     Weiterleitung /bewerbung    „Passt zu uns“ + Mail „Herzlichen Glückwunsch“
+Du schreibst im           ↓                           ↓
+Postfach, Call          KI-Interview (Chat/Sprache) Registrierung direkt ins Portal
+manuell                   ↓
+                        Registrierung
 ```
 
 ## 2. Fragen-Strecke (dritter Weg)
@@ -39,8 +41,9 @@ Postfach                Registrierung               Registrierung direkt ins Por
 - Welche Erinnerungen konkret, legen wir in Schritt 5 fest.
 
 ## 4. Zu deinen Fragen
-- Sofort-Bestätigung mit Kalendereintrag: nur sinnvoll beim Calendly-Weg (Interview-Termin). Beim E-Mail-Weg überflüssig – gestrichen.
-- Erinnerung vor dem Call: gemeint war nur das gebuchte Interview beim Calendly-Weg. Deine manuell vereinbarten Calls bleiben im Postfach.
+- Geprüft im Projekt: Beim Calendly-Weg ist Calendly die Buchung, danach geht es auf /bewerbung zum KI-Interview (Chat oder Sprache). Daran ändern wir nichts.
+- Sofort-Bestätigung mit Kalendereintrag: nur beim Calendly-Weg sinnvoll; beim E-Mail-Weg gestrichen.
+- Erinnerung vor dem Termin: nur für den gebuchten Calendly-Termin bzw. das noch offene KI-Interview. E-Mail-Weg und Caller bleiben manuell im Postfach.
 - Registrierungslink nach dem Call: wird ein Baustein im Postfach. Ein Klick fügt den persönlichen Link (Name/Mail vorausgefüllt) ein, du prüfst und sendest.
 
 ## 5. Quoten-Übersicht pro Landingpage
