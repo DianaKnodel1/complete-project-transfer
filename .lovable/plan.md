@@ -25,7 +25,15 @@ Pro Mitarbeiter:
 - dem Mitarbeiter wurde eine alte Vertragsversion angezeigt bzw. erzeugt und er hat noch nicht unterschrieben. Dazu gibt es den Knopf „Vertrag neu erzeugen“, damit er sofort die aktuelle Version sieht.
 - im Vertrag fehlt die Arbeitgeber-Unterschrift oder ein Platzhalter blieb leer, z. B. „{firma_hrb}“
 
-Zusätzlich wird ein Vertrag mit fehlenden Pflichtangaben dem Mitarbeiter gar nicht erst angezeigt. Er sieht stattdessen „Ihr Vertrag wird gerade vorbereitet, Sie erhalten eine Nachricht“, und bei dir erscheint der Punkt in der To-Do-Liste.
+Zusätzlich wird ein Vertrag mit fehlenden Pflichtangaben dem Mitarbeiter nicht angezeigt. Er sieht stattdessen „Ihr Vertrag wird gerade vorbereitet, Sie erhalten eine Nachricht“. Du siehst den Grund aber überall:
+- In der Mitarbeiterliste und den Bewerbungen bekommt der Vertragspunkt eine eigene Farbe mit Hinweis, damit „Fehler bei uns“ und „Mitarbeiter hat nicht unterschrieben“ klar getrennt sind:
+  - rot „Vertrag blockiert: Handelsregister fehlt“ → der Fehler liegt bei uns
+  - gelb „Vertrag bereit, nicht geöffnet“ bzw. „geöffnet am 03.12., nicht unterschrieben“ → das liegt beim Mitarbeiter
+  - grün „unterschrieben“
+- Im Mitarbeiterprofil siehst du den genauen Grund und eine Vorschau, wie der Vertrag gerade aussähe.
+- Die To-Do-Liste zeigt den Eintrag, bis der Fehler behoben ist.
+- Sobald du die fehlende Angabe ergänzt, wird der Vertrag automatisch freigegeben, und der Mitarbeiter bekommt im Chat „Ihr Vertrag ist bereit“.
+So erkennst du sofort, ob jemand wegen eines Fehlers nicht unterschreibt oder weil er nicht will.
 
 Zu „überall einheitlich“: Die Firmendaten pflegst du einmal pro Firma. Vertrag, Onboarding, Mails und Impressum nutzen genau diese Daten. Weichen die Angaben der Landing-Seite ab, zeigt die To-Do-Liste das an. Es wird nichts automatisch überschrieben.
 
@@ -154,7 +162,7 @@ Das Startdatum bleibt 7 Tage nach der Freigabe. Damit die Leute in dieser Zeit n
 - Stimmen: Tabelle `employee_feedback` (Sterne, Text, consent, approved, tenant_id), Abfrage nach dem ersten erledigten Auftrag, Freigabe im Firmenbereich.
 - Video: privates Storage-Feld `tenants.intro_video_path` (signierte URL), optional mit dem Hinweis „KI-unterstützt“.
 - Startphase: Freigabe-Systemnachricht mit employment_start_date, Countdown auf dem Dashboard, Erinnerung am Vortag über den Reminder-Cron. `OnboardingFAQ.tsx` erweitern.
-- To-Do: auf `src/lib/tenant-readiness.functions.ts` aufbauen (HRB/Registergericht, Telefon, Abgleich mit den Landing-Impressumsdaten, Leader-Foto) und um Prüfungen pro Vertrag ergänzen (Template-Version ≠ aktuell und unsigniert, fehlende Firmen-Unterschrift, unersetzte {platzhalter}). Neue Admin-Route `/admin/todo` mit Zähler in der GlassSidebar. „Vertrag neu erzeugen“ ersetzt nur unsignierte Verträge. Eine Sperre im Mitarbeiter-Onboarding verhindert, dass unvollständige Verträge angezeigt werden.
+- To-Do: auf `src/lib/tenant-readiness.functions.ts` aufbauen (HRB/Registergericht, Telefon, Abgleich mit den Landing-Impressumsdaten, Leader-Foto) und um Prüfungen pro Vertrag ergänzen (Template-Version ≠ aktuell und unsigniert, fehlende Firmen-Unterschrift, unersetzte {platzhalter}). Zustand „contract_opened_at“ beim Öffnen speichern (additive Spalte). Vertragsstatus (blockiert/bereit/geöffnet/unterschrieben) mit Grund in den Listen und im Profil. Neue Admin-Route `/admin/todo` mit Zähler in der GlassSidebar. „Vertrag neu erzeugen“ ersetzt nur unsignierte Verträge. Eine Sperre im Mitarbeiter-Onboarding verhindert, dass unvollständige Verträge angezeigt werden.
 - FAQ: Tabelle `onboarding_faqs` (tenant_id nullable, question, answer, sort_order) mit Seed der Standardfragen. `OnboardingFAQ.tsx` lädt aus der Tabelle, Admin-Editor mit Reihenfolge.
 - Tests (neu): Vertrag mit Platzhalter, fehlender Unterschrift oder alter Version wird als To-Do erkannt und nicht angezeigt.
 - Tests: Zeitpunkte (24 h, 3 Tage, 7 Tage), Stopp bei erledigt oder gesperrt, nie doppelt, Mail nur mit Absender, Platzhalter.
