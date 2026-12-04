@@ -93,21 +93,38 @@ Wer sich nicht mehr einloggt, ist nur außerhalb des Portals erreichbar:
 - Die Erinnerungen stoppen sofort, sobald der Schritt erledigt ist. Höchstens eine pro Tag, und jede Firma lässt sich an- oder abschalten.
 - Kein Direktlink: Die Mail verlinkt die normale Login-Seite, und nach dem Login geht es direkt zum offenen Schritt.
 
-## Ideen: Von 1000 Bewerbern zu 100 aktiven Mitarbeitern
-Vertrauen:
-- Echte Stimmen von Mitarbeitern (Vorname, Foto oder Initialen, Tätigkeit, Zitat) auf der Onboarding-Seite und in der Begrüßung. Nur echte, mit Einverständnis. Erfundene Bewertungen sind unseriös und rechtlich riskant (UWG).
-- Ein kurzes Video oder eine Sprachnachricht von Luisa Welken: „So läuft die Zusammenarbeit ab“ (30 Sekunden).
-- Seite „So arbeiten wir“: Ablauf, Bezahlung, wann das erste Geld kommt, häufige Fragen.
-- Die Firmenangaben sind überall sichtbar und stimmen überein: Handelsregister, Adresse, Telefonnummer.
+## Schritt 6 – Echte Mitarbeiterstimmen
+- Nach dem ersten erledigten Auftrag fragt das Portal einmalig: „Wie war Ihr Start? Dürfen wir Ihr Feedback zeigen?“, mit Sternen, zwei Sätzen und einem Häkchen für das Einverständnis.
+- Du siehst die Antworten im Firmenbereich und entscheidest, welche gezeigt werden. Die KI darf Rechtschreibung glätten und kürzen, aber nichts erfinden.
+- Gezeigt werden zwei oder drei Stimmen auf der Onboarding-Seite, mit Vorname, Initiale, Tätigkeit und Monat.
+- Komplett von der KI erzeugte Stimmen bauen wir nicht ein. Das wären erfundene Bewertungen, nach UWG abmahnfähig. Fliegt es auf, zerstört es genau das Vertrauen, das wir aufbauen wollen.
 
-Weniger Hürden:
-- Den Registrierungslink schon im Call schicken und den ersten Schritt gemeinsam am Telefon machen, solange die Person noch dran ist.
-- Den Vertrag vorher als kurze Zusammenfassung in fünf Punkten zeigen: Stunden, Verdienst, Kündbarkeit, keine Kosten.
-- Klar sagen „Für Sie entstehen keine Kosten“. Das ist die häufigste Sorge bei Ausweis-Abfragen.
+## Schritt 7 – Video „So läuft die Zusammenarbeit ab“
+- Möglichkeit A, am glaubwürdigsten: Luisa nimmt 30 Sekunden mit dem Handy auf, und du lädst das Video im Firmenbereich hoch.
+- Möglichkeit B, mit KI: Ein KI-Avatar-Video mit Luisas Gesicht und Stimme geht nur, wenn Luisa eine echte Person ist und schriftlich zustimmt. Ein klarer Hinweis „KI-unterstützt erstellt“ ist dann Pflicht (EU-KI-Verordnung).
+- Möglichkeit C, ohne Person: ein erklärendes Animationsvideo mit Sprecherstimme. Das ist unproblematisch.
+- Ist „Luisa Welken“ keine echte Person, sollte ein Video nicht so tun, als sei sie es. Dann ist C der richtige Weg.
+- Im Portal zeigen wir das Video oben auf der Onboarding-Seite und in der Begrüßung („Video ansehen, 30 Sek.“), pro Firma.
 
-Nach der Freigabe aktiv halten:
-- Den ersten Auftrag sofort nach der Freigabe zuweisen, mit einer Nachricht vom Teamleiter.
-- Ein Fortschrittsziel wie „Erster Auftrag erledigt“ und ein kurzes Lob im Chat.
+## Schritt 8 – FAQ ausbauen statt neuer Seite
+Ja, „So arbeiten wir“ ist im Grunde die FAQ. Es gibt sie schon im Onboarding und auf dem Dashboard. Wir erweitern sie um die wichtigsten Sorgen und stellen einen kurzen Ablauf in drei Schritten darüber:
+- Wann geht es los, und wann kommt das erste Geld?
+- Entstehen mir Kosten?
+- Warum brauchen Sie meinen Ausweis?
+- Kann ich wieder kündigen?
+- Was passiert mit meinen Daten?
+
+## Schritt 9 – Die 7 Tage bis zum Start überbrücken
+Das Startdatum bleibt 7 Tage nach der Freigabe. Damit die Leute in dieser Zeit nicht abspringen, gibt es:
+- direkt bei der Freigabe eine Nachricht von Luisa: „Sie sind freigeschaltet! Ihr Start ist am Mo, 14.12. Bis dahin: …“
+- auf dem Dashboard einen Countdown „Noch 5 Tage bis zu Ihrem Start“ mit einer kleinen Vorbereitungs-Checkliste (FAQ lesen, Video ansehen, Benachrichtigungen erlauben)
+- am Tag vor dem Start eine Erinnerung: „Morgen geht es los, Ihr erster Auftrag wartet“
+- am Starttag die automatische Zuweisung wie heute
+
+## Weitere Ideen
+- Den Registrierungslink schon im Call schicken und den ersten Schritt gemeinsam machen.
+- Den Vertrag vorher als Zusammenfassung in fünf Punkten zeigen und klar sagen „keine Kosten für Sie“.
+- Handelsregister, Adresse und Telefon überall einheitlich zeigen.
 
 ## Verworfen bzw. nicht nötig
 - Eine eigene Übersicht, denn das zeigen die Tabs Bewerbungen und Mitarbeiter schon.
@@ -119,6 +136,8 @@ Nach der Freigabe aktiv halten:
 - Weiterleitung: Das `_employee`-Layout leitet auf `onboarding.tsx` weiter, solange der Status nicht „angenommen“ ist. `onboarding.tsx` wird auf Schritt-Bildschirme mit der Datenschutz-Box umgebaut.
 - Erinnerungen: Tabelle `onboarding_reminders` (unique(user_id, stage)) und `/api/public/onboarding-reminder-cron` mit CRON_SECRET, eingetragen über `scripts/deploy.sh`. Chat als Systemnachricht, Mail über `src/lib/mail-template.ts` nur bei vorhandenem Firmen-Absender. Neues Feld `tenants.onboarding_reminders_enabled`.
 - Bubble: globale Komponente im `_employee`-Layout mit Realtime auf chat_messages (receiver_id) und Unread-Zähler. Web-Push über Service Worker und VAPID, Subscriptions in neuer Tabelle `push_subscriptions`.
-- Testimonials: Tabelle `tenant_testimonials` (pro Firma, sichtbar ja/nein) und Pflege im Firmenbereich.
+- Stimmen: Tabelle `employee_feedback` (Sterne, Text, consent, approved, tenant_id), Abfrage nach dem ersten erledigten Auftrag, Freigabe im Firmenbereich.
+- Video: privates Storage-Feld `tenants.intro_video_path` (signierte URL), optional mit dem Hinweis „KI-unterstützt“.
+- Startphase: Freigabe-Systemnachricht mit employment_start_date, Countdown auf dem Dashboard, Erinnerung am Vortag über den Reminder-Cron. `OnboardingFAQ.tsx` erweitern.
 - Tests: Zeitpunkte (24 h, 3 Tage, 7 Tage), Stopp bei erledigt oder gesperrt, nie doppelt, Mail nur mit Absender, Platzhalter.
 - Alles ist additiv, es werden keine Daten gelöscht.
