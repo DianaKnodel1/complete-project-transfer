@@ -22,6 +22,7 @@ export function useTeamLeader() {
   const { user } = useAuth();
   const [leader, setLeader] = useState<TeamLeaderSettings>(DEFAULT);
   const [teamLeaderId, setTeamLeaderId] = useState<string | null>(null);
+  const [tenantId, setTenantId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -34,6 +35,7 @@ export function useTeamLeader() {
           .maybeSingle();
 
         setTeamLeaderId(profile?.team_leader_id || null);
+        setTenantId(profile?.tenant_id || null);
 
         // 1) Tenant defaults (fallback)
         let tenantDefaults: Partial<TeamLeaderSettings> = {};
@@ -82,6 +84,7 @@ export function useTeamLeader() {
         setLoading(false);
         return;
       }
+      setTenantId(null);
       setLoading(false);
     };
     load();
@@ -109,5 +112,5 @@ export function useTeamLeader() {
     ? "Ich bin online. Ich antworte in der Regel innerhalb weniger Minuten."
     : `${leader.name}, schreib mir — ich antworte innerhalb der nächsten Stunden.`;
 
-  return { leader, loading, initials, lastActiveText, statusText, teamLeaderId };
+  return { leader, loading, initials, lastActiveText, statusText, teamLeaderId, tenantId };
 }

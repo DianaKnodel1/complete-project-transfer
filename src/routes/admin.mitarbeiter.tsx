@@ -37,6 +37,13 @@ import { usePagination } from "@/hooks/use-pagination";
 import { PaginationBar } from "@/components/PaginationBar";
 
 export const Route = createFileRoute("/admin/mitarbeiter")({
+  head: () => ({ meta: [
+    { title: "Mitarbeiterverwaltung | Mitarbeiter-Portal" },
+    { name: "description", content: "Mitarbeiter und ihren Onboarding-Status verwalten." },
+    { property: "og:title", content: "Mitarbeiterverwaltung | Mitarbeiter-Portal" },
+    { property: "og:description", content: "Mitarbeiter und ihren Onboarding-Status verwalten." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: AdminMitarbeiterPage,
 });
 
@@ -55,7 +62,7 @@ function AdminMitarbeiterPage() {
   // Nur für den CSV-Export: Mandantenname zur tenant_id.
   const [tenants, setTenants] = useState<Array<{ id: string; name: string }>>([]);
   useEffect(() => {
-    supabase.from("tenants").select("id, name").order("name").then(({ data }) => {
+    supabase.from("tenants").select("id, name").is("archived_at", null).order("name").then(({ data }) => {
       setTenants((data ?? []) as Array<{ id: string; name: string }>);
     });
   }, []);

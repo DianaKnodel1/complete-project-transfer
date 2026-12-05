@@ -215,12 +215,15 @@ export const uploadLandingSlotImage = createServerFn({ method: "POST" })
 
 export const listLandingPages = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((input: unknown) => z.object({ includeArchived: z.boolean().default(false) }).parse(input ?? {}))
+  .handler(async ({ context, data: input }) => {
     await requireAdmin(context);
-    const { data, error } = await context.supabase
+    let query = (context.supabase as any)
       .from("landing_pages")
-      .select("id, slug, domain, tenant_id, theme_id, flow_type, source_slug, is_published, logo_url, created_at, updated_at, branding, sections, linked_fasttrack_landing_id, partner_company_id, calendly_url, booking_mode, quiz_end_mode")
-      .order("updated_at", { ascending: false });
+      .select("id, slug, domain, tenant_id, theme_id, flow_type, source_slug, is_published, archived_at, logo_url, created_at, updated_at, branding, sections, linked_fasttrack_landing_id, partner_company_id, calendly_url, booking_mode, quiz_end_mode")
+      .order("updated_at", { ascending: false }).limit(1000);
+    if (!input.includeArchived) query = query.is("archived_at", null);
+    const { data, error } = await query;
     if (error) throw new Error(error.message);
     return { rows: data ?? [] };
   });
@@ -579,22 +582,10 @@ export const deleteLandingPage = createServerFn({ method: "POST" })
   .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
-    // Der Kalender hängt per CASCADE an der Landing, gebuchte Termine sind aber
-    // per RESTRICT geschützt. Deshalb Kalender vorher lösen + deaktivieren:
-    // Termine bleiben vollständig erhalten, die Landing kann gelöscht werden.
-    const { error: detachErr } = await context.supabase
-      .from("availability_schedules")
-      .update({ landing_page_id: null, active: false } as any)
-      .eq("landing_page_id", data.id);
-    if (detachErr) throw new Error(detachErr.message);
-
-    // Verknüpfte Fast-Track-Landings verlieren nur die Zuordnung.
-    await (context.supabase as any)
-      .from("landing_pages")
-      .update({ linked_fasttrack_landing_id: null })
-      .eq("linked_fasttrack_landing_id", data.id);
-
-    const { error } = await context.supabase.from("landing_pages").delete().eq("id", data.id);
+    // Compatibility for old callers: "delete" now archives without detaching data.
+    const { error } = await (context.supabase.rpc as any)("set_portal_archive", {
+      _kind: "landing", _id: data.id, _archived: true,
+    });
     if (error) throw new Error(error.message);
     return { ok: true };
   });

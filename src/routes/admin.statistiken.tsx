@@ -16,6 +16,13 @@ import { cn } from "@/lib/utils";
 import { LandingFunnelCard } from "@/components/admin/LandingFunnelCard";
 
 export const Route = createFileRoute("/admin/statistiken")({
+  head: () => ({ meta: [
+    { title: "Bewerbungsstatistiken | Mitarbeiter-Portal" },
+    { name: "description", content: "Bewerbungen, Registrierungen und Fortschritt vergleichen." },
+    { property: "og:title", content: "Bewerbungsstatistiken | Mitarbeiter-Portal" },
+    { property: "og:description", content: "Bewerbungen, Registrierungen und Fortschritt vergleichen." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: StatistikenPage,
 });
 
@@ -40,7 +47,7 @@ function StatistikenPage() {
   const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase.from("tenants").select("id, name").order("name").then(({ data }) => {
+    supabase.from("tenants").select("id, name").is("archived_at", null).order("name").then(({ data }) => {
       setTenants((data ?? []) as Array<{ id: string; name: string }>);
     });
   }, []);

@@ -218,7 +218,7 @@ function AdminBewerbungenPage() {
   const [resetConfirm, setResetConfirm] = useState("");
 
   useEffect(() => {
-    supabase.from("tenants").select("id, name").order("name").then(({ data }) => {
+    supabase.from("tenants").select("id, name").is("archived_at", null).order("name").then(({ data }) => {
       setTenants((data ?? []) as Array<{ id: string; name: string }>);
     });
   }, []);

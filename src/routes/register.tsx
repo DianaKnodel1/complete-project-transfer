@@ -1,3 +1,4 @@
+import { PortalLegalLinks } from "@/components/PortalLegalLinks";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/register")({
@@ -767,6 +768,7 @@ function RegisterPage() {
           )}
         </CardContent>
       </Card>
+      <PortalLegalLinks tenantId={tenantId} />
       <WhatsAppSupportButton />
     </div>
   );

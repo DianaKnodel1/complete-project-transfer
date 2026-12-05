@@ -1,4 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { visibleInArchive } from "@/lib/archive";
+import { setPortalArchive } from "@/lib/archive.functions";
+import { Switch } from "@/components/ui/switch";
 import { useState, useEffect, useCallback } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { generateLandingZip } from "@/lib/landing-generator.functions";
@@ -45,7 +48,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Download, Globe, Loader2, CheckCircle2, Eye, ExternalLink, Save, Trash2, Power, Pencil, Plus, Copy, ExternalLink as LinkIcon } from "lucide-react";
+import { Download, Globe, Loader2, CheckCircle2, Eye, ExternalLink, Save, Archive, ArchiveRestore, Power, Pencil, Plus, Copy, ExternalLink as LinkIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { applyFlowCopy } from "@/lib/flow-copy";
 
@@ -284,7 +287,10 @@ function LandingGeneratorPage() {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const toggleFn = useServerFn(toggleLandingPublished);
   const setPortalThemeFn = useServerFn(setTenantPortalTheme);
-  const [landings, setLandings] = useState<any[]>([]);
+  const [allLandings, setLandings] = useState<any[]>([]);
+  const [showLandingArchive, setShowLandingArchive] = useState(false);
+  const landings = visibleInArchive(allLandings, showLandingArchive);
+  const archiveFn = useServerFn(setPortalArchive);
   const [landingsLoading, setLandingsLoading] = useState(true);
   const listPartnersFn = useServerFn(listPartnerCompanies);
   const [partners, setPartners] = useState<Array<{ id: string; name: string; calendly_url: string; logo_url: string | null }>>([]);
@@ -318,7 +324,7 @@ function LandingGeneratorPage() {
   const reloadLandings = useCallback(async () => {
     setLandingsLoading(true);
     try {
-      const r = await listFn({} as any);
+      const r = await listFn({ data: { includeArchived: true } });
       if (!r) throw new Error("Keine Daten vom Server erhalten");
       setLandings((r as any)?.rows ?? []);
     } catch (e: any) {
@@ -944,11 +950,11 @@ document.addEventListener('submit', function(e){
     try {
       await delFn({ data: { id: deleteTarget.id } } as any);
       if (editingId === deleteTarget.id) handleNewLanding();
-      toast({ title: "Gelöscht", description: deleteTarget.domain });
+      toast({ title: "Archiviert", description: `${deleteTarget.domain} ist offline. Alle Daten bleiben erhalten.` });
       setDeleteTarget(null);
       reloadLandings();
     } catch (e: any) {
-      toast({ title: "Löschen fehlgeschlagen", description: e?.message ?? String(e), variant: "destructive" });
+      toast({ title: "Archivieren fehlgeschlagen", description: e?.message ?? String(e), variant: "destructive" });
     } finally {
       setDeleteBusy(false);
     }
@@ -976,6 +982,16 @@ document.addEventListener('submit', function(e){
       reloadLandings();
     } catch (e: any) {
       toast({ title: "Fehler", description: e?.message ?? String(e), variant: "destructive" });
+    }
+  };
+
+  const restoreLanding = async (id: string) => {
+    try {
+      await archiveFn({ data: { kind: "landing", id, archived: false } });
+      await reloadLandings();
+      toast({ title: "Landingpage wiederhergestellt", description: "Die Seite bleibt pausiert, bis Sie sie aktivieren." });
+    } catch (e) {
+      toast({ title: "Wiederherstellen nicht möglich", description: e instanceof Error ? e.message : "Bitte erneut versuchen.", variant: "destructive" });
     }
   };
 
@@ -1015,8 +1031,9 @@ document.addEventListener('submit', function(e){
       {/* Liste aller gespeicherten Landings */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm flex items-center justify-between">
-            <span>Gespeicherte Landings ({landings.length})</span>
+          <CardTitle className="text-sm flex flex-wrap gap-3 items-center justify-between">
+            <span>{showLandingArchive ? "Archivierte" : "Gespeicherte"} Landings ({landings.length})</span>
+            <span className="flex items-center gap-2"><Switch id="landing-archive" checked={showLandingArchive} onCheckedChange={setShowLandingArchive} /><Label htmlFor="landing-archive">Archiv anzeigen</Label></span>
             <Button size="sm" variant="ghost" onClick={reloadLandings} className="h-7 text-xs">↻ Aktualisieren</Button>
           </CardTitle>
           <CardDescription>Alle laufen auf Server 1. Klick „Bearbeiten" um eine zu laden.</CardDescription>
@@ -1046,7 +1063,7 @@ document.addEventListener('submit', function(e){
           {landingsLoading ? (
             <p className="text-xs text-muted-foreground">Lade …</p>
           ) : landings.length === 0 ? (
-            <p className="text-xs text-muted-foreground">Noch keine Landing gespeichert. Fülle das Formular unten aus und klick „Speichern & live schalten".</p>
+            <p className="text-xs text-muted-foreground">{showLandingArchive ? "Keine archivierten Landingpages." : "Noch keine Landing gespeichert."}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
@@ -1127,18 +1144,18 @@ document.addEventListener('submit', function(e){
                         })()}
                       </td>
                       <td className="py-1.5 px-2">
-                        {l.is_published ? <span className="text-emerald-600">● live</span> : <span className="text-muted-foreground">○ pausiert</span>}
+                        {l.archived_at ? <span className="text-muted-foreground">Archiviert</span> : l.is_published ? <span className="text-emerald-600">● live</span> : <span className="text-muted-foreground">○ pausiert</span>}
                       </td>
                       <td className="py-1.5 px-2 text-right">
                         <div className="inline-flex gap-1">
-                          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => handleEditLanding(l.id)} title="Bearbeiten">
+                          <Button size="sm" variant="ghost" className="h-7 px-2" disabled={!!l.archived_at} onClick={() => handleEditLanding(l.id)} title="Bearbeiten">
                             <Pencil className="h-3.5 w-3.5" />
                           </Button>
-                          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => handleTogglePublished(l.id, !l.is_published)} title={l.is_published ? "Pausieren" : "Aktivieren"}>
+                          <Button size="sm" variant="ghost" className="h-7 px-2" disabled={!!l.archived_at} onClick={() => handleTogglePublished(l.id, !l.is_published)} title={l.is_published ? "Pausieren" : "Aktivieren"}>
                             <Power className="h-3.5 w-3.5" />
                           </Button>
-                          <Button size="sm" variant="ghost" className="h-7 px-2 text-destructive hover:text-destructive" onClick={() => handleDelete(l.id, l.domain)} title="Löschen">
-                            <Trash2 className="h-3.5 w-3.5" />
+                          <Button size="sm" variant="ghost" className="h-7 px-2 text-destructive hover:text-destructive" onClick={() => l.archived_at ? restoreLanding(l.id) : handleDelete(l.id, l.domain)} title={l.archived_at ? "Wiederherstellen" : "Archivieren (Daten behalten)"} aria-label={l.archived_at ? `${l.domain} wiederherstellen` : `${l.domain} archivieren`}>
+                            {l.archived_at ? <ArchiveRestore className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
                           </Button>
                         </div>
                       </td>
@@ -1954,25 +1971,8 @@ document.addEventListener('submit', function(e){
       <AlertDialog open={!!deleteTarget} onOpenChange={(o) => { if (!o) setDeleteTarget(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Landing „{deleteTarget?.domain}" löschen?</AlertDialogTitle>
-            <AlertDialogDescription asChild>
-              <div className="space-y-2 text-sm">
-                {deleteTarget && deleteTarget.appointments > 0 ? (
-                  <p>
-                    Diese Landing hat einen Buchungskalender mit <strong>{deleteTarget.appointments} gebuchten Terminen</strong>.
-                    Die Termine <strong>bleiben erhalten</strong> und weiterhin unter „Mitarbeiter-Termine" sichtbar –
-                    der Kalender wird nur von der Landing gelöst und deaktiviert.
-                  </p>
-                ) : (
-                  <p>Es hängen keine gebuchten Termine an dieser Landing.</p>
-                )}
-                <p>
-                  Nach dem Löschen ist die Domain nicht mehr erreichbar (404). Bewerbungen bleiben erhalten,
-                  verlieren aber den Herkunfts-Verweis. Theme, Slots und Branding dieser Landing sind
-                  <strong> nicht wiederherstellbar</strong>. Der DNS-Eintrag bleibt bestehen.
-                </p>
-              </div>
-            </AlertDialogDescription>
+            <AlertDialogTitle>Landing „{deleteTarget?.domain}“ archivieren?</AlertDialogTitle>
+            <AlertDialogDescription>Die Landingpage wird offline geschaltet und aus den aktuellen Listen ausgeblendet. Bewerbungen, Termine, Inhalte und alle Zuordnungen bleiben vollständig erhalten. Sie können die Landingpage im Archiv wiederherstellen.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleteBusy}>Abbrechen</AlertDialogCancel>
@@ -1984,7 +1984,7 @@ document.addEventListener('submit', function(e){
               onClick={(e) => { e.preventDefault(); confirmDelete(); }}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {deleteBusy ? "Lösche…" : "Löschen (Termine behalten)"}
+              {deleteBusy ? "Archiviere…" : "Archivieren"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

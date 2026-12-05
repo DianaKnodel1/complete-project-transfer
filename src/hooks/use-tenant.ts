@@ -43,6 +43,9 @@ export interface Tenant {
   reset_email_subject: string | null;
   reset_email_body: string | null;
   webid_enabled?: boolean | null;
+  archived_at?: string | null;
+  privacy_html?: string | null;
+  imprint_text?: string | null;
 }
 
 export function useTenantByDomain() {
@@ -81,17 +84,18 @@ export function useTenantByDomain() {
   return { tenant, loading };
 }
 
-export function useAllTenants() {
+export function useAllTenants(includeArchived = false) {
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [loading, setLoading] = useState(true);
 
   const loadTenants = async () => {
     const { data } = await supabase.from("tenants").select("*").order("created_at", { ascending: false });
-    setTenants((data as unknown as Tenant[]) ?? []);
+    const rows = (data as unknown as Tenant[]) ?? [];
+    setTenants(includeArchived ? rows : rows.filter((t) => !t.archived_at));
     setLoading(false);
   };
 
-  useEffect(() => { loadTenants(); }, []);
+  useEffect(() => { loadTenants(); }, [includeArchived]);
 
   return { tenants, loading, reload: loadTenants };
 }

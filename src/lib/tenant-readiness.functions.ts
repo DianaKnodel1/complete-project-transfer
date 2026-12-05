@@ -68,12 +68,12 @@ export const getTenantReadiness = createServerFn({ method: "POST" })
 
     const [{ data: tenants }, { data: landings }, { data: schedules }, { data: templates }] =
       await Promise.all([
-        sb.from("tenants").select("*").order("name"),
+        sb.from("tenants").select("*").is("archived_at", null).order("name"),
         sb
           .from("landing_pages")
           .select(
             "id,tenant_id,slug,domain,flow_type,is_published,interview_mode,interview_system_prompt,interview_decision_prompt,booking_mode,calendly_url,linked_fasttrack_landing_id",
-          ),
+          ).is("archived_at", null),
         sb.from("availability_schedules").select("id,tenant_id,landing_page_id,timezone,active,min_notice_hours"),
         sb.from("contract_templates").select("tenant_id,employment_type,is_active"),
       ]);

@@ -1,3 +1,4 @@
+import { legalHref } from "@/lib/portal-legal";
 import { useState } from "react";
 import { ChevronDown, Lock, MessageCircle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -10,7 +11,7 @@ import { cn } from "@/lib/utils";
 export function OnboardingTrustBox({ focus = "both" }: { focus?: "contract" | "kyc" | "both" }) {
   const [open, setOpen] = useState(false);
   const { tenant } = useTenant();
-  const { leader } = useTeamLeader();
+  const { leader, tenantId } = useTeamLeader();
 
   return (
     <Card className="border-border/70 bg-muted/30">
@@ -36,17 +37,17 @@ export function OnboardingTrustBox({ focus = "both" }: { focus?: "contract" | "k
             )}
             {(focus === "kyc" || focus === "both") && (
               <p>
-                <strong className="text-foreground">Ausweisprüfung:</strong> Wir brauchen Ihren Ausweis für die gesetzliche Identitätsprüfung und Ihre Lohnabrechnung. Nur unsere Personalabteilung sieht die Dokumente – sie werden verschlüsselt gespeichert und niemals weitergegeben.
+                <strong className="text-foreground">Ausweisprüfung:</strong> Wir brauchen Ihren Ausweis für die gesetzliche Identitätsprüfung und Ihre Lohnabrechnung. Die Dokumente sind nicht öffentlich zugänglich; berechtigte Personen prüfen sie für die Beschäftigung.
               </p>
             )}
             <p>
-              <strong className="text-foreground">Datenschutz (DSGVO):</strong> Ihre Daten werden verschlüsselt übertragen und ausschließlich für das Arbeitsverhältnis genutzt. Nur die Personalabteilung von {tenant?.name ?? "Ihrem Arbeitgeber"} hat Zugriff; eine Weitergabe an Dritte erfolgt nicht. Nach Ablauf der gesetzlichen Aufbewahrungsfristen werden die Daten gelöscht.
+              <strong className="text-foreground">Datenschutz (DSGVO):</strong> Ihre Daten werden verschlüsselt übertragen und ausschließlich für das Arbeitsverhältnis genutzt. Berechtigte Personen von {tenant?.name ?? "Ihrem Arbeitgeber"} und beauftragte Dienstleister verarbeiten Ihre Daten im erforderlichen Umfang. Nach Ablauf der gesetzlichen Aufbewahrungsfristen werden die Daten gelöscht.
             </p>
             <div className="pt-1 flex flex-wrap items-center gap-3">
-              <a href="/datenschutz" target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">
+              <a href={legalHref("datenschutz", tenantId || tenant?.id)} target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">
                 Vollständige Datenschutzerklärung
               </a>
-              <a href="/impressum" target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">
+              <a href={legalHref("impressum", tenantId || tenant?.id)} target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">
                 Impressum
               </a>
             </div>

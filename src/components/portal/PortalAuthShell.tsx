@@ -1,3 +1,4 @@
+import { PortalLegalLinks } from "@/components/PortalLegalLinks";
 import type { ReactNode } from "react";
 import { useTenant } from "@/contexts/TenantContext";
 import { usePortalTheme } from "@/hooks/use-portal-theme";
@@ -70,6 +71,7 @@ export default function PortalAuthShell({
       </div>
 
       {footer}
+      <PortalLegalLinks />
     </div>
   );
 

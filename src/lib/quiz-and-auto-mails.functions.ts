@@ -129,7 +129,7 @@ export const getLandingFunnelStats = createServerFn({ method: "POST" })
     await requireAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const [{ data: landings }, { data: apps }, { data: quizAnswers }, { data: profiles }] = await Promise.all([
-      supabaseAdmin.from("landing_pages").select("id, slug, domain, booking_mode").order("updated_at", { ascending: false }).limit(200),
+      supabaseAdmin.from("landing_pages").select("id, slug, domain, booking_mode").is("archived_at", null).order("updated_at", { ascending: false }).limit(200),
       supabaseAdmin.from("applications").select("id, source_landing_id, booking_status, user_id, email").limit(5000),
       (supabaseAdmin as any).from("application_quiz_answers").select("application_id").limit(10000),
       supabaseAdmin.from("profiles").select("user_id, application_id, onboarding_completed, is_approved").limit(5000),

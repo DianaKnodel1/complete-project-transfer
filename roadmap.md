@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Portal-Rechtstexte und wiederherstellbares Archiv für Mandanten/Landingpages ergänzt; 290 Tests bestanden, öffentliche Seiten ohne Laufzeitfehler geprüft.
+- [ ] Archiv und firmenbezogene Rechtstexte live prüfen – wartet auf Deploy der additiven Migration und Anmeldung auf dem bestehenden eigenen Portal; Rechtstexte je Firma prüfen lassen.
 - [ ] Sicherheits-Audit abschließen: vertiefte Code-Prüfung gestartet; DB-Zugriffsregeln sind aktiv und dauerhaft gespeichert (portal-port-guard), Login geprüft; wartet auf Live-Tests mit zwei Testkonten auf dem eigenen Backend und Prüfung nach einem echten Neustart.
 - [x] Postfach: Anhänge senden und empfangen
 - [x] Chat-Liste: Aktive oben, Inaktive unten

@@ -180,7 +180,7 @@ export const getPostfachContractPrefill = createServerFn({ method: "POST" })
       data.profileId
         ? db.from("profiles").select("full_name, street, zip_code, city, employment_type, employment_start_date, tenant_id").eq("id", data.profileId).maybeSingle()
         : Promise.resolve({ data: null }),
-      db.from("tenants").select("id, name, company_ceo_name, company_address, company_city").order("name"),
+      db.from("tenants").select("id, name, company_ceo_name, company_address, company_city").is("archived_at", null).order("name"),
     ]);
     const fullName = prof?.full_name || [app?.first_name, app?.last_name].filter(Boolean).join(" ") || "";
     const street = prof?.street || app?.street || "";

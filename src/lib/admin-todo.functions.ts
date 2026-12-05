@@ -1,3 +1,4 @@
+import { missingImprintFields } from "./portal-legal";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { evaluateContractReadiness, isProfileCompleteForContract, type ContractReadinessResult } from "./onboarding-checks";
@@ -40,11 +41,11 @@ export const getAdminTodos = createServerFn({ method: "GET" })
       db
         .from("tenants")
         .select(
-          "id, name, logo_url, company_address, company_city, company_ceo_name, company_signature_url, company_register_court, company_register_number, company_phone, team_leader_name, team_leader_avatar_url, allowed_employment_types",
+          "id, name, archived_at, company_email, logo_url, company_address, company_city, company_ceo_name, company_signature_url, company_register_court, company_register_number, company_phone, team_leader_name, team_leader_avatar_url, allowed_employment_types",
         )
         .order("name"),
       db.from("contract_templates").select("id, tenant_id, employment_type, updated_at"),
-      db.from("landing_pages").select("id, tenant_id, company_name, impressum_data, updated_at").limit(200),
+      db.from("landing_pages").select("id, tenant_id, company_name, impressum_data, updated_at").is("archived_at", null).limit(200),
       db
         .from("profiles")
         .select("user_id, full_name, tenant_id, birth_date, street, zip_code, city, employment_type, employment_start_date, contract_signed_at, contract_opened_at, status")
@@ -60,7 +61,9 @@ export const getAdminTodos = createServerFn({ method: "GET" })
         .limit(200),
     ]);
 
-    const tenants: any[] = tenantsRes.data ?? [];
+    const allTenants: any[] = tenantsRes.data ?? [];
+    const archivedTenantIds = new Set(allTenants.filter((t) => t.archived_at).map((t) => t.id));
+    const tenants = allTenants.filter((t) => !t.archived_at);
     const templates: any[] = templatesRes.data ?? [];
     const landings: any[] = landingRes.data ?? [];
     const profiles: any[] = profilesRes.data ?? [];
@@ -74,6 +77,8 @@ export const getAdminTodos = createServerFn({ method: "GET" })
 
     // 1) Firmen-Prüfungen
     for (const t of tenants) {
+      const missingLegal = missingImprintFields(t);
+      if (missingLegal.length) items.push({ id: `tenant-legal-${t.id}`, scope: "tenant", severity: "warn", title: `${t.name}: Impressum unvollständig`, detail: `Fehlt: ${missingLegal.join(", ")}.`, href: "/admin/tenants", tenantId: t.id, tenantName: t.name });
       const allowed: string[] = Array.isArray(t.allowed_employment_types) && t.allowed_employment_types.length > 0
         ? t.allowed_employment_types
         : ["minijob"];
@@ -206,6 +211,7 @@ export const getAdminTodos = createServerFn({ method: "GET" })
 
     // 2) Mitarbeiter-Vertragsprüfungen (nur unsignierte)
     for (const p of profiles) {
+      if (archivedTenantIds.has(p.tenant_id)) continue;
       if (p.contract_signed_at) continue;
       const t = p.tenant_id ? tenantById.get(p.tenant_id) : null;
 

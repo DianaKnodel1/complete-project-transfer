@@ -31,7 +31,7 @@ export const listStaffAccounts = createServerFn({ method: "POST" })
 
     const ids: string[] = (roles ?? []).map((r: any) => r.user_id);
     if (ids.length === 0) {
-      const { data: t0 } = await sb.from("tenants").select("id, name").order("name");
+      const { data: t0 } = await sb.from("tenants").select("id, name").is("archived_at", null).order("name");
       return {
         accounts: [] as Array<{ user_id: string; email: string; full_name: string; tenant_ids: string[] }>,
         tenants: (t0 ?? []) as Array<{ id: string; name: string }>,
@@ -65,7 +65,7 @@ export const listStaffAccounts = createServerFn({ method: "POST" })
       });
     }
 
-    const { data: tenants } = await sb.from("tenants").select("id, name").order("name");
+    const { data: tenants } = await sb.from("tenants").select("id, name").is("archived_at", null).order("name");
     return { accounts, tenants: (tenants ?? []) as Array<{ id: string; name: string }> };
   });
 

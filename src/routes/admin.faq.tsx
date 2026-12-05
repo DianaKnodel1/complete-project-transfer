@@ -41,7 +41,7 @@ function AdminFaqPage() {
   const load = useCallback(async () => {
     const [faqs, tRes] = await Promise.all([
       fetchFaqs({ data: { includeInactive: true } }),
-      supabase.from("tenants").select("id, name").order("name"),
+      supabase.from("tenants").select("id, name").is("archived_at", null).order("name"),
     ]);
     setItems(faqs);
     setTenants((tRes.data ?? []) as any);

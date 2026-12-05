@@ -1,9 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/admin/tenants")({
+  head: () => ({ meta: [
+    { title: "Firmen & Archiv | Mitarbeiter-Portal" },
+    { name: "description", content: "Firmen und Domains verwalten und ohne Datenverlust archivieren." },
+    { property: "og:title", content: "Firmen & Archiv | Mitarbeiter-Portal" },
+    { property: "og:description", content: "Verwaltung aktueller und archivierter Firmen." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: AdminTenantsPage,
 });
 
+import { visibleInArchive } from "@/lib/archive";
+import { setPortalArchive } from "@/lib/archive.functions";
 import { useState, useRef, useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,7 +33,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/EmptyState";
 import { useToast } from "@/hooks/use-toast";
-import { Globe, Plus, Pencil, Trash2, User, Mail, Loader2, AlertTriangle, CheckCircle2, PenTool, ArrowRightLeft } from "lucide-react";
+import { Globe, Plus, Pencil, User, Mail, Loader2, AlertTriangle, CheckCircle2, PenTool, ArrowRightLeft, Archive, ArchiveRestore } from "lucide-react";
 import { TableSkeleton, PageHeaderSkeleton } from "@/components/SkeletonLoaders";
 import { SignatureGenerator } from "@/components/SignatureGenerator";
 import { TenantReadinessBadge, TenantReadinessDialog, useTenantReadiness } from "@/components/admin/TenantReadinessPanel";
@@ -32,6 +41,8 @@ import { TenantReadinessBadge, TenantReadinessDialog, useTenantReadiness } from 
 
 function TenantForm({ tenant, onSaved }: { tenant?: Tenant; onSaved: () => void }) {
   // (SmtpHealthRow siehe unten – Health-Status je Tenant)
+  const [privacyText, setPrivacyText] = useState(tenant?.privacy_html ?? "");
+  const [imprintText, setImprintText] = useState(tenant?.imprint_text ?? "");
   const [name, setName] = useState(tenant?.name ?? "");
   const [domain, setDomain] = useState(tenant?.domain ?? "");
   const [domainAliases, setDomainAliases] = useState<string>(
@@ -114,6 +125,8 @@ function TenantForm({ tenant, onSaved }: { tenant?: Tenant; onSaved: () => void 
         .filter((s) => s.length > 2 && s !== domain.trim().toLowerCase())
     ));
     const payload = {
+      privacy_html: privacyText.trim() || null,
+      imprint_text: imprintText.trim() || null,
       name: name.trim(),
       domain: domain.trim().toLowerCase(),
       domain_aliases: aliasList,
@@ -396,6 +409,14 @@ function TenantForm({ tenant, onSaved }: { tenant?: Tenant; onSaved: () => void 
       </div>
 
       <div className="space-y-3 border-t border-border pt-4">
+        <p className="text-xs font-semibold text-muted-foreground">Rechtstexte im Portal</p>
+        <Label htmlFor="privacy-text">Eigene Datenschutzerklärung (optional)</Label>
+        <Textarea id="privacy-text" rows={8} value={privacyText} onChange={(e) => setPrivacyText(e.target.value)} placeholder="Leer lassen für den Standardtext aus den Firmendaten." />
+        <Label htmlFor="imprint-text">Eigenes Impressum (optional)</Label>
+        <Textarea id="imprint-text" rows={6} value={imprintText} onChange={(e) => setImprintText(e.target.value)} placeholder="Leer lassen für das Impressum aus den Firmendaten." />
+        <p className="text-xs text-muted-foreground">Bitte Rechtstexte und Firmendaten vor Verwendung prüfen lassen. Eigene Texte werden als Klartext gespeichert.</p>
+      </div>
+      <div className="space-y-3 border-t border-border pt-4">
         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Teamleiter-Profil</p>
         <div className="flex items-center gap-3 p-3 rounded-xl bg-muted/50 border border-border">
           <div className="relative">
@@ -595,14 +616,14 @@ function DomainSwitchWizard({ tenant, onDone }: { tenant: Tenant; onDone: () => 
 
 function AdminTenantsPage() {
 
-  const { tenants, loading, reload } = useAllTenants();
+  const { tenants: allTenants, loading, reload } = useAllTenants(true);
+  const [showArchive, setShowArchive] = useState(false);
+  const tenants = visibleInArchive(allTenants, showArchive);
+  const archiveFn = useServerFn(setPortalArchive);
+  const [archiveBusy, setArchiveBusy] = useState(false);
   const [editTenant, setEditTenant] = useState<Tenant | undefined>();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [switchTenant, setSwitchTenant] = useState<Tenant | undefined>();
-  const [forceDelete, setForceDelete] = useState<
-    { id: string; name: string; blocking: string[]; confirmText: string } | null
-  >(null);
-  const [forceBusy, setForceBusy] = useState(false);
   const { toast } = useToast();
   const setDnsFn = useServerFn(setLandingDnsRecord);
   const { data: readiness, loading: readinessLoading, reload: reloadReadiness } = useTenantReadiness();
@@ -682,100 +703,32 @@ function AdminTenantsPage() {
     reload();
   };
 
-  // Ein Mandant hängt an Bewerbungen, Mitarbeitern, Verträgen usw.
-  // Statt eines rohen Datenbankfehlers zeigen wir vorher im Klartext,
-  // was noch verknüpft ist – gelöscht wird nur, wenn nichts mehr dranhängt.
-  const deleteTenant = async (id: string) => {
-    const tenant = tenants.find((t) => t.id === id);
-    const checks: Array<{ table: string; label: string }> = [
-      { table: "applications", label: "Bewerbungen" },
-      { table: "profiles", label: "Mitarbeiter" },
-      { table: "contracts", label: "unterschriebene Verträge" },
-      { table: "contract_templates", label: "Vertragsvorlagen" },
-      { table: "documents", label: "Dokumente" },
-    ];
-    const blocking: string[] = [];
-    for (const c of checks) {
-      const { count } = await (supabase as any)
-        .from(c.table)
-        .select("id", { count: "exact", head: true })
-        .eq("tenant_id", id);
-      if (count && count > 0) blocking.push(`${count} ${c.label}`);
-    }
-
-    if (blocking.length === 0) {
-      if (!window.confirm(`${tenant?.name ?? "Mandant"} endgültig löschen?`)) return;
-      const { error } = await supabase.from("tenants").delete().eq("id", id);
-      if (error) {
-        toast({ title: "Fehler beim Löschen", description: translateDbError(error.message), variant: "destructive" });
-        return;
-      }
-      toast({ title: "Mandant gelöscht" });
-      reload();
-      return;
-    }
-
-    // Es hängen noch Daten dran → Dialog mit Deaktivieren / Trotzdem löschen.
-    setForceDelete({ id, name: tenant?.name ?? "Mandant", blocking, confirmText: "" });
-  };
-
-  const translateDbError = (msg: string) =>
-    msg.includes("foreign key")
-      ? "Es hängen noch Daten an diesem Mandanten. Bitte stattdessen deaktivieren."
-      : msg;
-
-  // „Trotzdem löschen": zuerst alle Verknüpfungen lösen (tenant_id leeren),
-  // damit Bewerbungen, Mitarbeiter, Verträge und Dokumente erhalten bleiben.
-  const runForceDelete = async () => {
-    if (!forceDelete) return;
-    setForceBusy(true);
+  const archiveTenant = async (t: Tenant) => {
+    const archived = !t.archived_at;
+    if (!window.confirm(archived
+      ? `„${t.name}“ archivieren? Die Firma und ihre Landingpages werden ausgeblendet und offline geschaltet. Alle Mitarbeiter, Bewerbungen, Vorlagen und Dokumente bleiben zugeordnet und erhalten.`
+      : `„${t.name}“ wiederherstellen? Die Firma bleibt zunächst inaktiv. Landingpages können anschließend einzeln wiederhergestellt werden.`)) return;
+    setArchiveBusy(true);
     try {
-      const detachTables = [
-        "applications", "profiles", "contracts", "contract_templates",
-        "documents", "landing_pages",
-      ];
-      for (const t of detachTables) {
-        const { error } = await (supabase as any).from(t).update({ tenant_id: null }).eq("tenant_id", forceDelete.id);
-        if (error) throw new Error(`${t}: ${error.message}`);
-      }
-      const { error } = await supabase.from("tenants").delete().eq("id", forceDelete.id);
-      if (error) throw new Error(translateDbError(error.message));
-      toast({ title: "Mandant gelöscht", description: `${forceDelete.name} wurde entfernt.` });
-      setForceDelete(null);
-      reload();
-    } catch (e: any) {
-      toast({ title: "Löschen fehlgeschlagen", description: e?.message ?? String(e), variant: "destructive" });
-    } finally {
-      setForceBusy(false);
-    }
+      await archiveFn({ data: { kind: "tenant", id: t.id, archived } });
+      await reload();
+      reloadReadiness();
+      toast({ title: archived ? "Firma archiviert" : "Firma wiederhergestellt", description: "Alle Daten und Zuordnungen bleiben erhalten." });
+    } catch (e) {
+      toast({ title: "Archivierung nicht möglich", description: e instanceof Error ? e.message : "Bitte erneut versuchen.", variant: "destructive" });
+    } finally { setArchiveBusy(false); }
   };
-
-  const deactivateFromForceDialog = async () => {
-    if (!forceDelete) return;
-    setForceBusy(true);
-    try {
-      const { error } = await (supabase as any).from("tenants").update({ is_active: false }).eq("id", forceDelete.id);
-      if (error) throw new Error(error.message);
-      toast({ title: "Mandant deaktiviert", description: `${forceDelete.name} läuft nicht mehr, Historie bleibt erhalten.` });
-      setForceDelete(null);
-      reload();
-    } catch (e: any) {
-      toast({ title: "Fehler", description: e?.message ?? String(e), variant: "destructive" });
-    } finally {
-      setForceBusy(false);
-    }
-  };
-
 
   if (loading) return <div className="p-5 space-y-4"><PageHeaderSkeleton /><TableSkeleton rows={3} cols={4} /></div>;
 
   return (
     <div className="p-5 space-y-4">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-lg font-heading font-bold text-foreground">Domains / Tenants</h1>
           <p className="text-xs text-muted-foreground">{tenants.length} Domains verwaltet</p>
         </div>
+        <div className="flex items-center gap-2"><Switch id="tenant-archive" checked={showArchive} onCheckedChange={setShowArchive} /><Label htmlFor="tenant-archive">Archiv anzeigen</Label></div>
         <Dialog open={dialogOpen} onOpenChange={(v) => { setDialogOpen(v); if (!v) setEditTenant(undefined); }}>
           <DialogTrigger asChild>
             <Button size="sm" className="gap-1"><Plus className="h-3.5 w-3.5" /> Domain hinzufügen</Button>
@@ -790,7 +743,7 @@ function AdminTenantsPage() {
       </div>
 
       {tenants.length === 0 ? (
-        <EmptyState icon={Globe} title="Keine Domains" description="Füge deine erste Domain hinzu, um Landing Pages zu verwalten." actionLabel="Domain hinzufügen" onAction={() => setDialogOpen(true)} />
+        <EmptyState icon={Globe} title={showArchive ? "Archiv ist leer" : "Keine Domains"} description="Füge deine erste Domain hinzu, um Landing Pages zu verwalten." actionLabel="Domain hinzufügen" onAction={() => setDialogOpen(true)} />
       ) : (
         <div className="grid gap-3">
           {tenants.map((t) => (
@@ -813,7 +766,7 @@ function AdminTenantsPage() {
                     </button>
                   </div>
                   <Badge variant={t.is_active ? "default" : "secondary"} className="text-[10px]">
-                    {t.is_active ? "Aktiv" : "Inaktiv"}
+                    {t.archived_at ? "Archiviert" : t.is_active ? "Aktiv" : "Inaktiv"}
                   </Badge>
                   <TenantReadinessBadge
                     readiness={readiness[t.id]}
@@ -834,7 +787,7 @@ function AdminTenantsPage() {
                     <span className="truncate max-w-[120px]">{t.team_leader_name}</span>
                   </div>
                   <div className="flex gap-1">
-                    <Button variant="ghost" size="sm" onClick={() => toggleActive(t)} className="text-xs">
+                    <Button variant="ghost" size="sm" disabled={!!t.archived_at} onClick={() => toggleActive(t)} className="text-xs">
                       {t.is_active ? "Deaktivieren" : "Aktivieren"}
                     </Button>
                     <Button variant="ghost" size="icon" className="h-8 w-8" title="Domain wechseln (Wizard)" onClick={() => setSwitchTenant(t)}>
@@ -847,8 +800,8 @@ function AdminTenantsPage() {
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>
 
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteTenant(t.id)}>
-                      <Trash2 className="h-3.5 w-3.5" />
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" disabled={archiveBusy} title={t.archived_at ? "Wiederherstellen" : "Archivieren (Daten behalten)"} aria-label={t.archived_at ? `${t.name} wiederherstellen` : `${t.name} archivieren`} onClick={() => archiveTenant(t)}>
+                      {t.archived_at ? <ArchiveRestore className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
                     </Button>
                   </div>
 
@@ -880,49 +833,7 @@ function AdminTenantsPage() {
         onRefresh={reloadReadiness}
       />
 
-      <Dialog open={!!forceDelete} onOpenChange={(o) => { if (!o && !forceBusy) setForceDelete(null); }}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-destructive">
-              <AlertTriangle className="h-4 w-4" /> Mandant „{forceDelete?.name}" löschen
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-3 text-sm">
-            <p>Mit diesem Mandanten sind noch verknüpft:</p>
-            <ul className="list-disc pl-5 text-muted-foreground">
-              {forceDelete?.blocking.map((b) => <li key={b}>{b}</li>)}
-            </ul>
-            <p className="rounded border border-border bg-muted/40 p-2 text-xs">
-              <strong>Empfehlung: Deaktivieren.</strong> Der Mandant ist dann offline, alle Daten und die
-              Historie bleiben zugeordnet und wiederherstellbar.
-            </p>
-            <p className="rounded border border-destructive/40 bg-destructive/5 p-2 text-xs">
-              <strong>Trotzdem löschen:</strong> Die oben genannten Datensätze werden <em>nicht</em> gelöscht,
-              verlieren aber dauerhaft die Mandantenzuordnung (sie erscheinen danach ohne Mandant).
-              Das lässt sich nicht rückgängig machen.
-            </p>
-            <div className="space-y-1">
-              <Label className="text-xs">Zum Bestätigen Mandantennamen eingeben</Label>
-              <Input
-                value={forceDelete?.confirmText ?? ""}
-                placeholder={forceDelete?.name}
-                onChange={(e) => setForceDelete((p) => p && { ...p, confirmText: e.target.value })}
-              />
-            </div>
-          </div>
-          <div className="flex flex-wrap justify-end gap-2 pt-2">
-            <Button variant="ghost" disabled={forceBusy} onClick={() => setForceDelete(null)}>Abbrechen</Button>
-            <Button variant="outline" disabled={forceBusy} onClick={deactivateFromForceDialog}>Deaktivieren</Button>
-            <Button
-              variant="destructive"
-              disabled={forceBusy || forceDelete?.confirmText.trim() !== forceDelete?.name}
-              onClick={runForceDelete}
-            >
-              {forceBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Trotzdem löschen"}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+
     </div>
 
   );

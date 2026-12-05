@@ -2,6 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 
 export const Route = createFileRoute("/admin/ai-settings")({
+  head: () => ({ meta: [
+    { title: "KI-Einstellungen | Mitarbeiter-Portal" },
+    { name: "description", content: "KI-Antworten und Interview-Einstellungen je Firma verwalten." },
+    { property: "og:title", content: "KI-Einstellungen | Mitarbeiter-Portal" },
+    { property: "og:description", content: "KI-Antworten und Interview-Einstellungen je Firma verwalten." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: AdminAiSettingsPage,
 });
 
@@ -194,7 +201,7 @@ function AdminAiSettingsPage() {
 
 
   const loadTenants = async () => {
-    const { data } = await supabase.from("tenants").select("id, name, ai_enabled, ai_system_prompt, ai_escalation_keywords, ai_model, ai_language_style, ai_fallback_text, whatsapp_number, ai_faq_entries") as any;
+    const { data } = await supabase.from("tenants").select("id, name, ai_enabled, ai_system_prompt, ai_escalation_keywords, ai_model, ai_language_style, ai_fallback_text, whatsapp_number, ai_faq_entries").is("archived_at", null) as any;
     const list = (data ?? []) as TenantAiSettings[];
     setTenants(list);
     if (list.length > 0 && !selectedId) {
