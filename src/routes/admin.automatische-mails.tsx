@@ -31,7 +31,7 @@ export const Route = createFileRoute("/admin/automatische-mails")({
   component: AdminAutoMailsPage,
 });
 
-function AdminAutoMailsPage() {
+export function AdminAutoMailsPage({ initialTab = "mails" }: { initialTab?: "mails" | "quiz" } = {}) {
   const loadDashboard = useServerFn(getAutoMailDashboard);
   const saveSettings = useServerFn(saveAutoMailSettings);
   const loadQuestions = useServerFn(listQuizQuestions);
@@ -123,7 +123,7 @@ function AdminAutoMailsPage() {
           )}
         </div>
 
-        <Tabs defaultValue="mails">
+        <Tabs defaultValue={initialTab}>
           <TabsList>
             <TabsTrigger value="mails">Automatische Mails</TabsTrigger>
             <TabsTrigger value="quiz">Fragen-Strecke ({questions.length})</TabsTrigger>

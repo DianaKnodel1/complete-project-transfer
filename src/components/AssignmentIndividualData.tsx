@@ -5,8 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { FileUp, Save, Trash2, Settings2, FileText, Loader2 } from "lucide-react";
+import { FileUp, Save, Trash2, Settings2, FileText, Loader2, Download } from "lucide-react";
 import { useWebIdEnabled } from "@/lib/webid";
+import { toStoragePath } from "@/lib/storage-path";
 
 export interface IndividualData {
   individual_instructions: string | null;
@@ -39,6 +40,7 @@ export function AssignmentIndividualData({ assignmentId, userId, initial, templa
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [data, setData] = useState<IndividualData>({
     individual_instructions: initial.individual_instructions ?? "",
     individual_phone: initial.individual_phone ?? "",
@@ -127,6 +129,24 @@ export function AssignmentIndividualData({ assignmentId, userId, initial, templa
     onSaved?.();
   };
 
+  const downloadPdf = async () => {
+    const path = toStoragePath(data.post_ident_pdf_url, "employee-documents");
+    if (!path) {
+      toast({ title: "PDF nicht verfügbar", description: "Kein gültiger Dateipfad hinterlegt.", variant: "destructive" });
+      return;
+    }
+    setDownloadingPdf(true);
+    const { data: signed, error } = await supabase.storage
+      .from("employee-documents")
+      .createSignedUrl(path, 3600, { download: data.post_ident_pdf_name || "post-ident.pdf" });
+    setDownloadingPdf(false);
+    if (error || !signed?.signedUrl) {
+      toast({ title: "Download fehlgeschlagen", description: error?.message ?? "Link konnte nicht erzeugt werden.", variant: "destructive" });
+      return;
+    }
+    window.open(signed.signedUrl, "_blank", "noopener,noreferrer");
+  };
+
   const hasAny = data.individual_instructions || data.individual_phone || data.individual_hint || data.post_ident_pdf_url
     || data.individual_case_number || data.individual_email || data.individual_password || data.webid_client_name
     || data.webid_start_url;
@@ -159,7 +179,15 @@ export function AssignmentIndividualData({ assignmentId, userId, initial, templa
             {WEBID_ENABLED && data.webid_start_url && <Row label="WebID-Start-Adresse" value={data.webid_start_url} />}
             {data.individual_email && <Row label="E-Mail (Zugang)" value={data.individual_email} />}
             {data.individual_password && <Row label="Passwort (Zugang)" value={data.individual_password} />}
-            {data.post_ident_pdf_name && <Row label="Post-Ident PDF" value={data.post_ident_pdf_name} />}
+            {(data.post_ident_pdf_name || data.post_ident_pdf_url) && (
+              <div className="flex items-center justify-between gap-3 rounded-lg bg-muted/50 border border-border px-3 py-2">
+                <span className="text-xs font-medium text-muted-foreground shrink-0">Post-Ident PDF</span>
+                <Button type="button" variant="link" size="sm" className="h-auto p-0 text-sm text-primary gap-1.5" disabled={downloadingPdf} onClick={downloadPdf}>
+                  {downloadingPdf ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+                  <span className="truncate max-w-[240px]">{data.post_ident_pdf_name ?? "Post-Ident PDF"}</span>
+                </Button>
+              </div>
+            )}
           </div>
         )}
         {open && (
@@ -227,9 +255,14 @@ export function AssignmentIndividualData({ assignmentId, userId, initial, templa
                     <FileText className="h-4 w-4 text-primary shrink-0" />
                     <span className="truncate">{data.post_ident_pdf_name ?? "PDF"}</span>
                   </div>
-                  <Button variant="ghost" size="sm" className="h-7 text-destructive" onClick={removePdf}>
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <Button type="button" variant="ghost" size="sm" className="h-7" disabled={downloadingPdf} onClick={downloadPdf} title="PDF herunterladen">
+                      {downloadingPdf ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+                    </Button>
+                    <Button variant="ghost" size="sm" className="h-7 text-destructive" onClick={removePdf}>
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
                 </div>
               ) : (
                 <>

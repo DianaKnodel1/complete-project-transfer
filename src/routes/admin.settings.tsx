@@ -18,6 +18,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookingLimitsCard } from "@/components/admin/BookingLimitsCard";
 import { WhatsAppSupportCard } from "@/components/admin/WhatsAppSupportCard";
 import { CallerAccountsCard } from "@/components/admin/CallerAccountsCard";
+import { AdminFaqPage } from "@/routes/admin.faq";
+import { AdminAutoMailsPage } from "@/routes/admin.automatische-mails";
 import { Link } from "@tanstack/react-router";
 
 function AdminSettingsPage() {
@@ -58,6 +60,9 @@ function AdminSettingsPage() {
         <TabsList className="flex flex-wrap h-auto gap-1">
           <TabsTrigger value="marke">Marke &amp; Domains</TabsTrigger>
           <TabsTrigger value="bewerbung">Bewerbung</TabsTrigger>
+          <TabsTrigger value="faq">Onboarding-FAQ</TabsTrigger>
+          <TabsTrigger value="fragenstrecke">Fragenstrecke</TabsTrigger>
+          <TabsTrigger value="automails">Automatische Mails</TabsTrigger>
           <TabsTrigger value="auftraege">Aufträge</TabsTrigger>
           <TabsTrigger value="konto">Konto &amp; Team</TabsTrigger>
         </TabsList>
@@ -113,6 +118,15 @@ function AdminSettingsPage() {
             )}
           </TabsContent>
         ))}
+        <TabsContent value="faq" className="mt-5">
+          <AdminFaqPage />
+        </TabsContent>
+        <TabsContent value="fragenstrecke" className="mt-5">
+          <AdminAutoMailsPage initialTab="quiz" />
+        </TabsContent>
+        <TabsContent value="automails" className="mt-5">
+          <AdminAutoMailsPage initialTab="mails" />
+        </TabsContent>
       </Tabs>
 
       <p className="text-xs text-muted-foreground">

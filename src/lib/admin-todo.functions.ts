@@ -2,6 +2,7 @@ import { missingImprintFields } from "./portal-legal";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { evaluateContractReadiness, isProfileCompleteForContract, type ContractReadinessResult } from "./onboarding-checks";
+import { buildActiveTenantIds, filterActiveLandings, isProfileForActiveTenant } from "./admin-todo-filter";
 
 export interface AdminTodoItem {
   id: string;
@@ -62,13 +63,13 @@ export const getAdminTodos = createServerFn({ method: "GET" })
     ]);
 
     const allTenants: any[] = tenantsRes.data ?? [];
-    const archivedTenantIds = new Set(allTenants.filter((t) => t.archived_at).map((t) => t.id));
+    const activeTenantIds = buildActiveTenantIds(allTenants);
     const tenants = allTenants.filter((t) => !t.archived_at);
-    const templates: any[] = templatesRes.data ?? [];
-    const landings: any[] = landingRes.data ?? [];
+    const templates: any[] = (templatesRes.data ?? []).filter((tpl: any) => tpl.tenant_id && activeTenantIds.has(tpl.tenant_id));
+    const landings: any[] = filterActiveLandings(landingRes.data ?? [], activeTenantIds);
     const profiles: any[] = profilesRes.data ?? [];
     const contracts: any[] = contractsRes.data ?? [];
-    const mailSettings: any[] = mailSettingsRes.data ?? [];
+    const mailSettings: any[] = (mailSettingsRes.data ?? []).filter((m: any) => m.tenant_id && activeTenantIds.has(m.tenant_id));
 
     const tenantById = new Map<string, any>(tenants.map((t) => [t.id, t]));
     const contractByUser = new Map<string, any>(contracts.map((c) => [c.user_id, c]));
@@ -211,7 +212,7 @@ export const getAdminTodos = createServerFn({ method: "GET" })
 
     // 2) Mitarbeiter-Vertragsprüfungen (nur unsignierte)
     for (const p of profiles) {
-      if (archivedTenantIds.has(p.tenant_id)) continue;
+      if (!isProfileForActiveTenant(p, activeTenantIds)) continue;
       if (p.contract_signed_at) continue;
       const t = p.tenant_id ? tenantById.get(p.tenant_id) : null;
 

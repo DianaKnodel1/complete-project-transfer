@@ -27,7 +27,7 @@ export const Route = createFileRoute("/admin/faq")({
   component: AdminFaqPage,
 });
 
-function AdminFaqPage() {
+export function AdminFaqPage() {
   const fetchFaqs = useServerFn(listOnboardingFaqs);
   const saveFaq = useServerFn(saveOnboardingFaq);
   const removeFaq = useServerFn(deleteOnboardingFaq);
