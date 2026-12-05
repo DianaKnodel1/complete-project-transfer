@@ -46,3 +46,11 @@ Dazu kommt ein Test.
 - "Already contacted" is derived from `lead_messages` by peer_email, using the same normalization as in `lead-mailing.ts`.
 - Rendering goes through `src/lib/mail-template.ts`, with an unsubscribe link.
 - Tests cover the exclusion rules, the day calculation and the archive filter in `admin-todo`.
+
+## 5. Post-Ident-PDF im Admin herunterladen
+Im Fenster „Individuelle Auftragsdaten" steht das Post-Ident-PDF (zum Beispiel „WebID BV.pdf") bisher nur als Name. Neu wird der Name klickbar und lädt das PDF über einen kurzlebigen, signierten Link herunter. Das ist dieselbe Methode wie in der Mitarbeiteransicht und läuft über `toStoragePath()`.
+
+## 6. Archivieren (Hinweis)
+Der Archivieren-Knopf ist bereits gebaut, aber noch nicht deployt (Commit „Portal-Rechtstexte … archivieren“). Nach dem Deploy findest du ihn so:
+- **Firmen:** das Archiv-Symbol rechts neben dem Stift
+- **Landing-Generator:** „Archivieren“
