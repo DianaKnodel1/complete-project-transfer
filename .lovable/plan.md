@@ -27,7 +27,7 @@ Ablauf:
 4. Start: Die Mails werden in eine Warteschlange gelegt und einzeln an je einen Empfänger verschickt.
 5. Fortschritt live: gesendet, fehlgeschlagen (mit Grund), wartend. Alles lässt sich pausieren oder abbrechen, und jede Mail landet im Postfach-Verlauf.
 
-**Wichtig bei 900 Empfängern:** Das Limit von 75 Mails pro Absender und Tag gilt weiter, damit Resend nicht sperrt. Die Vorschau rechnet aus, wie viele Absender verfügbar sind und wie viele Tage der Versand dauert (zum Beispiel 900 Mails mit 4 Absendern = 3 Tage). Der Rest geht dann automatisch an den Folgetagen raus.
+**Kein Tageslimit:** Die Sammel-Mail ist manuell. Alle ausgewählten Empfänger gehen direkt nacheinander raus, ohne Cap. Die Vorschau zeigt nur einen Hinweis, wie viele Mails pro Absender anfallen. Die automatischen Mails behalten ihr Limit.
 
 Wenn eine Mail scheitert, etwa wegen eines SMTP-Fehlers oder einer nicht verifizierten Domain, wird die Person als „nicht erreichbar" markiert. Sie erscheint in einer Liste „manuell nachfassen" für einen Anruf oder Chat, und es gibt keine stillen Wiederholungen.
 
